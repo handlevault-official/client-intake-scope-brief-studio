@@ -1,0 +1,23 @@
+# OS & system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editor & IDE temporary files
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Local test notes, backups & drafts
+*.bak
+*.tmp
+*.log
+local-notes.*
+draft-*
+
+# Environment / local secrets (if added later)
+.env
+.env.*
+!.env.example
