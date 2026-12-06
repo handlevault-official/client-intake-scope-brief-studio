@@ -14,7 +14,7 @@
   ==========================================================================
 -->
 <!doctype html>
-<html lang="en" data-theme="mochi-cream">
+<html lang="en" data-theme="cute-power-light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -29,62 +29,180 @@
       content="Build client intake briefs, lock scope guardrails, calculate deposit splits, and export Notion Markdown or DM summaries instantly."
     />
     <meta property="og:type" content="website" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=DM+Serif+Display:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
     <style>
       /* ====================================================================
          1. GLOBAL THEME VARIABLES (Consistent Cascade Across All Components)
          ==================================================================== */
       :root,
+      [data-theme="cute-power-light"] {
+        --bg: #FFF0F3;
+        --bg-gradient: linear-gradient(155deg, #FFF0F3 0%, #FFF7F9 48%, #E9F8D2 100%);
+        --card: #FFFFFF;
+        --ink: #36131B;
+        --mut: #7A3B49;
+        --acc: #FF3B5C;
+        --soft: #FFE5EA;
+        --app-accent: #E11D48;
+
+        --surface: var(--card);
+        --surface-2: #FFF5F7;
+        --surface-hover: #FFE8EE;
+        --text: var(--ink);
+        --text-2: var(--mut);
+        --muted: var(--mut);
+        --border: #FFB8C6;
+        --border-strong: #FF8DA4;
+        --card-border-width: 1.5px;
+
+        --accent: var(--acc);
+        --accent-hover: #E6294A;
+        --accent-ink: #FFFFFF;
+        --accent-soft: var(--soft);
+
+        --accent-2: #68C215;
+        --accent-2-soft: #E7F8CE;
+        --accent-2-ink: #17290A;
+
+        --btn-primary-bg: linear-gradient(180deg, #8AE62E 0%, #68C215 100%);
+        --btn-primary-hover: linear-gradient(180deg, #95ED3B 0%, #72CF1A 100%);
+        --btn-primary-border: #56A80E;
+        --btn-primary-ink: #17290A;
+        --btn-primary-shadow: 0 3px 10px rgba(126, 211, 33, 0.28);
+
+        --danger: #E11D48;
+        --danger-soft: #FFE5EA;
+        --success: #469B0C;
+        --success-soft: #E7F8CE;
+        --warning: #C27803;
+
+        --radius-card: 22px;
+        --radius-md: 16px;
+        --radius-sm: 12px;
+        --radius-pill: 99px;
+        --shadow-card: 0 4px 16px rgba(255, 59, 92, 0.06), 0 1px 3px rgba(54, 19, 27, 0.04);
+        --shadow-modal: 0 18px 48px rgba(54, 19, 27, 0.22);
+        --font-display: "DM Serif Display", Georgia, serif;
+        --font-body: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+        --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        --ease: cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      [data-theme="cute-power-dark"] {
+        --bg: #1C0F13;
+        --bg-gradient: linear-gradient(160deg, #1C0F13 0%, #26141A 65%, #1D2614 100%);
+        --card: #331B22;
+        --ink: #FCEEF1;
+        --mut: #D8A7B3;
+        --acc: #FF5C77;
+        --soft: rgba(255, 92, 119, 0.18);
+        --app-accent: #FB7185;
+
+        --surface: var(--card);
+        --surface-2: #3F212A;
+        --surface-hover: #4C2833;
+        --text: var(--ink);
+        --text-2: var(--mut);
+        --muted: #B88692;
+        --border: #572B37;
+        --border-strong: #733949;
+        --card-border-width: 1.5px;
+
+        --accent: var(--acc);
+        --accent-hover: #FF758C;
+        --accent-ink: #1C0F13;
+        --accent-soft: var(--soft);
+
+        --accent-2: #9BE63B;
+        --accent-2-soft: rgba(155, 230, 59, 0.16);
+        --accent-2-ink: #D8FA9E;
+
+        --btn-primary-bg: #9BE63B;
+        --btn-primary-hover: #A9EC52;
+        --btn-primary-border: #7BC920;
+        --btn-primary-ink: #122106;
+        --btn-primary-shadow: 0 3px 10px rgba(126, 211, 33, 0.28);
+
+        --danger: #FB7185;
+        --danger-soft: rgba(251, 113, 133, 0.18);
+        --success: #9BE63B;
+        --success-soft: rgba(155, 230, 59, 0.16);
+        --warning: #FBBF24;
+        --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.36);
+      }
+
       [data-theme="mochi-cream"] {
         --bg: #FAF7F2;
+        --bg-gradient: none;
+        --card: #FFFFFF;
         --surface: #FFFFFF;
         --surface-2: #F3EFE7;
         --surface-hover: #EAE4D8;
+        --ink: #1C1917;
         --text: #1C1917;
+        --mut: #78716C;
         --text-2: #57534E;
         --muted: #78716C;
         --border: #E5DFD3;
         --border-strong: #CEC5B4;
+        --card-border-width: 1px;
+        --acc: #DC4335;
         --accent: #DC4335;
         --accent-hover: #C23528;
         --accent-ink: #FFFFFF;
+        --soft: #FDECE9;
         --accent-soft: #FDECE9;
+        --app-accent: #DC4335;
         --accent-2: #6E9E14;
         --accent-2-soft: #EEF7DA;
         --accent-2-ink: #355106;
+        --btn-primary-bg: var(--accent);
+        --btn-primary-hover: var(--accent-hover);
+        --btn-primary-border: transparent;
+        --btn-primary-ink: var(--accent-ink);
+        --btn-primary-shadow: none;
         --danger: #DC2626;
         --danger-soft: #FEE2E2;
         --success: #16A34A;
         --success-soft: #DCFCE7;
         --warning: #C27803;
-        --radius-card: 18px;
-        --radius-md: 12px;
-        --radius-sm: 8px;
-        --radius-pill: 9999px;
-        --shadow-card: 0 1px 2px rgba(28, 25, 23, 0.04), 0 4px 14px rgba(28, 25, 23, 0.03);
-        --shadow-modal: 0 18px 48px rgba(0, 0, 0, 0.22);
-        --font-display: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-        --font-body: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-        --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-        --ease: cubic-bezier(0.16, 1, 0.3, 1);
       }
 
       [data-theme="mint-slate"] {
         --bg: #F2F7F4;
+        --bg-gradient: none;
+        --card: #FFFFFF;
         --surface: #FFFFFF;
         --surface-2: #E6F0EA;
         --surface-hover: #D8E7DF;
+        --ink: #0F172A;
         --text: #0F172A;
+        --mut: #64748B;
         --text-2: #334155;
         --muted: #64748B;
         --border: #D2E2D9;
         --border-strong: #B5CEC0;
+        --card-border-width: 1px;
+        --acc: #0D9488;
         --accent: #0D9488;
         --accent-hover: #0F766E;
         --accent-ink: #FFFFFF;
+        --soft: #CCFBF1;
         --accent-soft: #CCFBF1;
+        --app-accent: #0D9488;
         --accent-2: #2563EB;
         --accent-2-soft: #DBEAFE;
         --accent-2-ink: #1E40AF;
+        --btn-primary-bg: var(--accent);
+        --btn-primary-hover: var(--accent-hover);
+        --btn-primary-border: transparent;
+        --btn-primary-ink: var(--accent-ink);
+        --btn-primary-shadow: none;
         --danger: #DC2626;
         --danger-soft: #FEE2E2;
         --success: #16A34A;
@@ -94,21 +212,34 @@
 
       [data-theme="sand-espresso"] {
         --bg: #F6EFE6;
+        --bg-gradient: none;
+        --card: #FFFDF9;
         --surface: #FFFDF9;
         --surface-2: #ECE1D2;
         --surface-hover: #E2D3BF;
+        --ink: #2A1E17;
         --text: #2A1E17;
+        --mut: #846D5E;
         --text-2: #5C4638;
         --muted: #846D5E;
         --border: #DFD1BE;
         --border-strong: #C9B59B;
+        --card-border-width: 1px;
+        --acc: #B45309;
         --accent: #B45309;
         --accent-hover: #92400E;
         --accent-ink: #FFFFFF;
+        --soft: #FEF3C7;
         --accent-soft: #FEF3C7;
+        --app-accent: #B45309;
         --accent-2: #4D7C0F;
         --accent-2-soft: #ECFCCB;
         --accent-2-ink: #365314;
+        --btn-primary-bg: var(--accent);
+        --btn-primary-hover: var(--accent-hover);
+        --btn-primary-border: transparent;
+        --btn-primary-ink: var(--accent-ink);
+        --btn-primary-shadow: none;
         --danger: #B91C1C;
         --danger-soft: #FEE2E2;
         --success: #15803D;
@@ -118,21 +249,34 @@
 
       [data-theme="midnight-dark"] {
         --bg: #111214;
+        --bg-gradient: none;
+        --card: #1A1C20;
         --surface: #1A1C20;
         --surface-2: #24272D;
         --surface-hover: #2E323A;
+        --ink: #F4F4F5;
         --text: #F4F4F5;
+        --mut: #8E94A0;
         --text-2: #C4C7CE;
         --muted: #8E94A0;
         --border: #2F333B;
         --border-strong: #434854;
+        --card-border-width: 1px;
+        --acc: #EB5B4D;
         --accent: #EB5B4D;
         --accent-hover: #DC4335;
         --accent-ink: #FFFFFF;
+        --soft: rgba(235, 91, 77, 0.18);
         --accent-soft: rgba(235, 91, 77, 0.18);
+        --app-accent: #EB5B4D;
         --accent-2: #94CF26;
         --accent-2-soft: rgba(148, 207, 38, 0.16);
         --accent-2-ink: #CEF285;
+        --btn-primary-bg: var(--accent);
+        --btn-primary-hover: var(--accent-hover);
+        --btn-primary-border: transparent;
+        --btn-primary-ink: var(--accent-ink);
+        --btn-primary-shadow: none;
         --danger: #F87171;
         --danger-soft: rgba(248, 113, 113, 0.16);
         --success: #4ADE80;
@@ -144,21 +288,34 @@
       /* Pro Theme Packs */
       [data-theme="pro-sakura"] {
         --bg: #FDF5F7;
+        --bg-gradient: none;
+        --card: #FFFFFF;
         --surface: #FFFFFF;
         --surface-2: #F8E8EE;
         --surface-hover: #F2D8E1;
+        --ink: #27151C;
         --text: #27151C;
+        --mut: #8B6875;
         --text-2: #613E4B;
         --muted: #8B6875;
         --border: #EED5DE;
         --border-strong: #DCB5C3;
+        --card-border-width: 1px;
+        --acc: #D6336C;
         --accent: #D6336C;
         --accent-hover: #B82357;
         --accent-ink: #FFFFFF;
+        --soft: #FCE7F3;
         --accent-soft: #FCE7F3;
+        --app-accent: #D6336C;
         --accent-2: #6E9E14;
         --accent-2-soft: #EEF7DA;
         --accent-2-ink: #355106;
+        --btn-primary-bg: var(--accent);
+        --btn-primary-hover: var(--accent-hover);
+        --btn-primary-border: transparent;
+        --btn-primary-ink: var(--accent-ink);
+        --btn-primary-shadow: none;
         --danger: #DC2626;
         --danger-soft: #FEE2E2;
         --success: #16A34A;
@@ -168,21 +325,34 @@
 
       [data-theme="pro-obsidian"] {
         --bg: #0D0E11;
+        --bg-gradient: none;
+        --card: #15171C;
         --surface: #15171C;
         --surface-2: #1F2229;
         --surface-hover: #292D36;
+        --ink: #F8FAFC;
         --text: #F8FAFC;
+        --mut: #94A3B8;
         --text-2: #CBD5E1;
         --muted: #94A3B8;
         --border: #2B303B;
         --border-strong: #3E4554;
+        --card-border-width: 1px;
+        --acc: #EAB308;
         --accent: #EAB308;
         --accent-hover: #CA8A04;
         --accent-ink: #111214;
+        --soft: rgba(234, 179, 8, 0.16);
         --accent-soft: rgba(234, 179, 8, 0.16);
+        --app-accent: #EAB308;
         --accent-2: #38BDF8;
         --accent-2-soft: rgba(56, 189, 248, 0.16);
         --accent-2-ink: #BAE6FD;
+        --btn-primary-bg: var(--accent);
+        --btn-primary-hover: var(--accent-hover);
+        --btn-primary-border: transparent;
+        --btn-primary-ink: var(--accent-ink);
+        --btn-primary-shadow: none;
         --danger: #F87171;
         --danger-soft: rgba(248, 113, 113, 0.16);
         --success: #4ADE80;
@@ -193,21 +363,34 @@
 
       [data-theme="pro-olive"] {
         --bg: #F3F6EE;
+        --bg-gradient: none;
+        --card: #FFFFFF;
         --surface: #FFFFFF;
         --surface-2: #E6ECD9;
         --surface-hover: #D8E2C6;
+        --ink: #1B2412;
         --text: #1B2412;
+        --mut: #6C7D5B;
         --text-2: #425231;
         --muted: #6C7D5B;
         --border: #D2DEC1;
         --border-strong: #B6C79F;
+        --card-border-width: 1px;
+        --acc: #4D7C0F;
         --accent: #4D7C0F;
         --accent-hover: #3F6212;
         --accent-ink: #FFFFFF;
+        --soft: #ECFCCB;
         --accent-soft: #ECFCCB;
+        --app-accent: #4D7C0F;
         --accent-2: #DC4335;
         --accent-2-soft: #FDECE9;
         --accent-2-ink: #9E261B;
+        --btn-primary-bg: var(--accent);
+        --btn-primary-hover: var(--accent-hover);
+        --btn-primary-border: transparent;
+        --btn-primary-ink: var(--accent-ink);
+        --btn-primary-shadow: none;
         --danger: #DC2626;
         --danger-soft: #FEE2E2;
         --success: #16A34A;
@@ -217,21 +400,34 @@
 
       [data-theme="pro-cobalt"] {
         --bg: #0F172A;
+        --bg-gradient: none;
+        --card: #1E293B;
         --surface: #1E293B;
         --surface-2: #273549;
         --surface-hover: #334155;
+        --ink: #F8FAFC;
         --text: #F8FAFC;
+        --mut: #94A3B8;
         --text-2: #CBD5E1;
         --muted: #94A3B8;
         --border: #334155;
         --border-strong: #475569;
+        --card-border-width: 1px;
+        --acc: #38BDF8;
         --accent: #38BDF8;
         --accent-hover: #0EA5E9;
         --accent-ink: #0F172A;
+        --soft: rgba(56, 189, 248, 0.18);
         --accent-soft: rgba(56, 189, 248, 0.18);
+        --app-accent: #38BDF8;
         --accent-2: #A3E635;
         --accent-2-soft: rgba(163, 230, 53, 0.16);
         --accent-2-ink: #D9F99D;
+        --btn-primary-bg: var(--accent);
+        --btn-primary-hover: var(--accent-hover);
+        --btn-primary-border: transparent;
+        --btn-primary-ink: var(--accent-ink);
+        --btn-primary-shadow: none;
         --danger: #F87171;
         --danger-soft: rgba(248, 113, 113, 0.16);
         --success: #4ADE80;
@@ -245,7 +441,10 @@
       html { scroll-behavior: smooth; }
       body {
         margin: 0;
+        min-height: 100vh;
         background-color: var(--bg);
+        background-image: var(--bg-gradient, none);
+        background-attachment: fixed;
         color: var(--text);
         font-family: var(--font-body);
         font-size: 15px;
@@ -255,9 +454,10 @@
       }
       h1, h2, h3, h4 {
         font-family: var(--font-display);
+        font-weight: 400;
         margin: 0;
         color: var(--text);
-        letter-spacing: -0.02em;
+        letter-spacing: -0.01em;
       }
       p { margin: 0; }
       button, input, select, textarea { font-family: inherit; color: inherit; }
@@ -267,94 +467,134 @@
       .tabular, .mono { font-variant-numeric: tabular-nums; }
       .mono { font-family: var(--font-mono); }
 
-      /* Top Navigation Bar (3 Zones) */
+      /* Top Navigation Bar (Mobile-First 520px Frame) */
       .topbar {
         background: var(--surface);
-        border-bottom: 1px solid var(--border);
+        border-bottom: var(--card-border-width, 1.5px) solid var(--border);
         position: sticky;
         top: 0;
         z-index: 40;
       }
       .topbar-inner {
-        max-width: 1440px;
+        max-width: 520px;
         margin: 0 auto;
-        padding: 12px 24px;
+        padding: 10px 14px 9px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .topbar-row {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 24px;
+        gap: 10px;
       }
       .brand-wordmark {
-        font-weight: 800;
-        font-size: 1.22rem;
+        font-family: var(--font-display);
+        font-weight: 400;
+        font-size: 1.32rem;
         color: var(--text);
         text-decoration: none;
         white-space: nowrap;
         flex-shrink: 0;
-        letter-spacing: -0.03em;
+        letter-spacing: -0.01em;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
       }
+      .brand-wordmark .brand-accent { color: var(--accent); }
       .topbar-nav {
         display: flex;
         align-items: center;
-        gap: 20px;
+        gap: 6px;
         overflow-x: auto;
         scrollbar-width: none;
+        padding-bottom: 1px;
       }
       .topbar-nav::-webkit-scrollbar { display: none; }
       .nav-link {
-        background: transparent;
-        border: none;
-        border-bottom: 2px solid transparent;
-        padding: 6px 2px;
-        font-size: 0.9rem;
-        font-weight: 600;
+        background: var(--surface-2);
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius-pill);
+        padding: 5px 12px;
+        font-size: 0.78rem;
+        font-weight: 700;
         color: var(--text-2);
         white-space: nowrap;
         flex-shrink: 0;
-        transition: color 140ms var(--ease), border-color 140ms var(--ease);
+        transition: background-color 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease);
       }
-      .nav-link:hover, .nav-link.is-active { color: var(--text); }
-      .nav-link.is-active { border-bottom-color: var(--accent); }
+      .nav-link:hover { background: var(--surface-hover); color: var(--text); }
+      .nav-link.is-active {
+        background: var(--btn-primary-bg);
+        color: var(--btn-primary-ink);
+        border-color: var(--btn-primary-border);
+        box-shadow: var(--btn-primary-shadow);
+      }
       .topbar-actions {
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 6px;
         flex-shrink: 0;
       }
 
-      /* Buttons */
+      /* Buttons (Pill Geometry + Yellow-Green Primary Glow) */
       .btn-pill {
         display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: 6px;
-        padding: 9px 17px;
+        padding: 9px 16px;
         min-height: 38px;
         border-radius: var(--radius-pill);
-        font-size: 0.85rem;
-        font-weight: 600;
-        border: 1px solid transparent;
+        font-size: 0.84rem;
+        font-weight: 700;
+        border: 1.5px solid transparent;
         text-decoration: none;
         white-space: nowrap;
         flex-shrink: 0;
-        transition: background-color 140ms var(--ease), border-color 140ms var(--ease), transform 120ms var(--ease);
+        transition: background 140ms var(--ease), border-color 140ms var(--ease), transform 120ms var(--ease), box-shadow 140ms var(--ease);
       }
       .btn-pill:active { transform: scale(0.98); }
-      .btn-sm { min-height: 33px; padding: 6px 13px; font-size: 0.79rem; }
-      .btn-primary { background: var(--accent); color: var(--accent-ink); }
-      .btn-primary:hover { background: var(--accent-hover); }
-      .btn-lime { background: var(--accent-2-soft); color: var(--accent-2-ink); border-color: var(--border); }
-      .btn-lime:hover { background: var(--accent-2); color: #FFFFFF; }
+      .btn-sm { min-height: 32px; padding: 6px 12px; font-size: 0.78rem; }
+      .btn-primary {
+        background: var(--btn-primary-bg);
+        color: var(--btn-primary-ink);
+        border-color: var(--btn-primary-border);
+        box-shadow: var(--btn-primary-shadow);
+      }
+      .btn-primary:hover { background: var(--btn-primary-hover); }
+      .btn-lime {
+        background: var(--accent-2-soft);
+        color: var(--accent-2-ink);
+        border-color: var(--btn-primary-border, var(--border));
+      }
+      .btn-lime:hover { background: var(--accent-2); color: var(--btn-primary-ink, #FFFFFF); }
       .btn-secondary { background: var(--surface-2); color: var(--text); border-color: var(--border); }
       .btn-secondary:hover { background: var(--surface-hover); border-color: var(--border-strong); }
       .btn-ghost { background: transparent; color: var(--text-2); border-color: var(--border); }
       .btn-ghost:hover { background: var(--surface-2); color: var(--text); }
 
-      /* Layout Container */
+      /* Subtle Client Intake Tag (--app-accent) */
+      .app-intake-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 0.74rem;
+        font-weight: 700;
+        color: var(--app-accent);
+        background: var(--soft);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-pill);
+        padding: 3px 10px;
+        white-space: nowrap;
+      }
+
+      /* Mobile-First Pinterest Card Shell (max-width: 520px) */
       .studio-shell {
-        max-width: 1440px;
+        max-width: 520px;
         margin: 0 auto;
-        padding: 20px 24px 42px;
+        padding: 14px 14px 34px;
       }
       .view-panel { display: none; }
       .view-panel.is-active { display: block; }
@@ -362,15 +602,13 @@
       /* Theme Bar + Hero Strip */
       .theme-strip {
         background: var(--surface);
-        border: 1px solid var(--border);
+        border: var(--card-border-width, 1.5px) solid var(--border);
         border-radius: var(--radius-card);
-        padding: 12px 18px;
-        margin-bottom: 16px;
+        padding: 12px 14px;
+        margin-bottom: 14px;
         display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
+        flex-direction: column;
+        gap: 10px;
         box-shadow: var(--shadow-card);
       }
       .theme-pills-row {
@@ -382,91 +620,102 @@
       .theme-chip {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
-        padding: 6px 12px;
+        gap: 5px;
+        padding: 5px 11px;
         border-radius: var(--radius-pill);
         background: var(--surface-2);
-        border: 1px solid var(--border);
+        border: 1.5px solid var(--border);
         color: var(--text-2);
-        font-size: 0.78rem;
-        font-weight: 600;
+        font-size: 0.75rem;
+        font-weight: 700;
         white-space: nowrap;
       }
       .theme-chip:hover { background: var(--surface-hover); color: var(--text); }
-      .theme-chip.is-active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+      .theme-chip.is-active {
+        background: var(--accent-2-soft);
+        color: var(--accent-2-ink);
+        border-color: var(--accent-2);
+      }
       .swatch-dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--border-strong); display: inline-block; }
 
       .hero-strip {
         display: grid;
-        grid-template-columns: minmax(0, 1.45fr) minmax(300px, 0.9fr);
-        gap: 18px;
-        margin-bottom: 18px;
+        grid-template-columns: 1fr;
+        gap: 14px;
+        margin-bottom: 14px;
       }
       .card {
         background: var(--surface);
-        border: 1px solid var(--border);
+        border: var(--card-border-width, 1.5px) solid var(--border);
         border-radius: var(--radius-card);
         box-shadow: var(--shadow-card);
       }
       .hero-intro-card {
-        padding: 20px 22px;
+        padding: 18px 16px;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        gap: 14px;
+        gap: 13px;
       }
-      .hero-title { font-size: clamp(1.35rem, 2.3vw, 1.85rem); font-weight: 800; line-height: 1.15; }
-      .hero-subtitle { margin-top: 5px; font-size: 0.91rem; color: var(--text-2); }
-      .modes-pills { display: flex; flex-wrap: wrap; gap: 7px; }
+      .hero-title { font-size: 1.55rem; line-height: 1.18; }
+      .hero-title-accent { color: var(--accent); }
+      .hero-subtitle { margin-top: 5px; font-size: 0.88rem; color: var(--text-2); }
+      .modes-pills { display: flex; flex-wrap: wrap; gap: 6px; }
       .mode-btn {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
-        padding: 8px 14px;
-        min-height: 38px;
+        gap: 5px;
+        padding: 7px 13px;
+        min-height: 36px;
         border-radius: var(--radius-pill);
-        border: 1px solid var(--border);
+        border: 1.5px solid var(--border);
         background: var(--surface-2);
         color: var(--text-2);
-        font-size: 0.82rem;
-        font-weight: 600;
+        font-size: 0.79rem;
+        font-weight: 700;
         white-space: nowrap;
       }
       .mode-btn:hover { background: var(--surface-hover); color: var(--text); }
-      .mode-btn.is-active { background: var(--accent-2-soft); color: var(--accent-2-ink); border-color: var(--accent-2); }
+      .mode-btn.is-active {
+        background: var(--btn-primary-bg);
+        color: var(--btn-primary-ink);
+        border-color: var(--btn-primary-border);
+        box-shadow: var(--btn-primary-shadow);
+      }
 
       /* Mascot Card */
       .mascot-card {
-        padding: 18px 20px;
+        padding: 15px 16px;
         display: flex;
         align-items: center;
-        gap: 16px;
+        gap: 14px;
       }
       .mascot-avatar-wrap {
-        width: 80px;
-        height: 80px;
+        width: 72px;
+        height: 72px;
         border-radius: 18px;
-        background: var(--surface-2);
-        border: 1px solid var(--border);
+        background: var(--soft);
+        border: 1.5px solid var(--border);
         display: flex;
         align-items: center;
         justify-content: center;
         flex-shrink: 0;
       }
       .mascot-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-      .mascot-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.78rem; color: var(--muted); }
-      .mascot-name { font-weight: 800; font-size: 1.02rem; color: var(--text); }
-      .mascot-tip { font-size: 0.85rem; color: var(--text-2); line-height: 1.45; }
+      .mascot-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.77rem; color: var(--muted); }
+      .mascot-name { font-family: var(--font-display); font-size: 1.12rem; color: var(--text); }
+      .mascot-meta .mono { color: var(--accent); font-weight: 700; }
+      .mascot-tip { font-size: 0.83rem; color: var(--text-2); line-height: 1.45; }
 
-      /* Workspace 2-Column Split */
+      /* Mobile-First Stacked Card Flow */
       .workspace-grid {
         display: grid;
-        grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.95fr);
-        gap: 20px;
+        grid-template-columns: 1fr;
+        gap: 14px;
         align-items: start;
       }
       .panel-card { overflow: hidden; }
-      .panel-section { padding: 20px 22px; border-bottom: 1px solid var(--border); }
+      .panel-section { padding: 16px; border-bottom: var(--card-border-width, 1.5px) solid var(--border); }
       .panel-section:last-child { border-bottom: none; }
       .section-head {
         display: flex;
@@ -476,22 +725,23 @@
         gap: 10px;
         margin-bottom: 14px;
       }
-      .section-title { font-size: 1.05rem; font-weight: 700; }
-      .section-meta { font-size: 0.8rem; color: var(--muted); }
+      .section-title { font-size: 1.14rem; font-weight: 400; color: var(--text); }
+      .section-title .section-num { color: var(--accent); }
+      .section-meta { font-size: 0.79rem; color: var(--muted); }
 
       /* Inputs & Forms */
-      .form-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-      .form-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+      .form-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .form-grid-3 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
       .field { display: flex; flex-direction: column; gap: 5px; }
       .field.full { grid-column: 1 / -1; }
-      .field label { font-size: 0.8rem; font-weight: 600; color: var(--text-2); }
+      .field label { font-size: 0.79rem; font-weight: 700; color: var(--text-2); }
       .input, .select, .textarea {
         width: 100%;
         background: var(--surface-2);
-        border: 1px solid var(--border);
+        border: 1.5px solid var(--border);
         border-radius: var(--radius-sm);
         padding: 9px 11px;
-        font-size: 0.89rem;
+        font-size: 0.88rem;
         color: var(--text);
         transition: border-color 140ms var(--ease), background-color 140ms var(--ease);
       }
@@ -522,15 +772,16 @@
       .deliverables-list { display: flex; flex-direction: column; gap: 8px; }
       .deliverable-row {
         display: grid;
-        grid-template-columns: minmax(0, 1.5fr) 74px minmax(0, 1.1fr) auto;
+        grid-template-columns: minmax(0, 1fr) 68px auto;
         gap: 8px;
         align-items: center;
       }
+      .deliverable-row .deliv-spec { grid-column: 1 / -1; }
       .remove-btn {
         width: 34px;
         height: 34px;
         border-radius: var(--radius-sm);
-        border: 1px solid var(--border);
+        border: 1.5px solid var(--border);
         background: var(--surface-2);
         color: var(--muted);
         display: inline-flex;
@@ -546,7 +797,7 @@
         gap: 12px;
         padding: 11px 14px;
         background: var(--surface-2);
-        border: 1px solid var(--border);
+        border: 1.5px solid var(--border);
         border-radius: var(--radius-md);
         margin-top: 12px;
       }
@@ -555,7 +806,7 @@
         width: 44px;
         height: 24px;
         border-radius: 999px;
-        border: 1px solid var(--border-strong);
+        border: 1.5px solid var(--border-strong);
         background: var(--surface);
         padding: 0;
         flex-shrink: 0;
@@ -565,8 +816,8 @@
         position: absolute;
         top: 2px;
         left: 2px;
-        width: 18px;
-        height: 18px;
+        width: 17px;
+        height: 17px;
         border-radius: 50%;
         background: var(--muted);
         transition: transform 150ms var(--ease);
@@ -576,7 +827,7 @@
 
       .finance-strip {
         display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 10px;
         margin-top: 14px;
         padding-top: 14px;
@@ -588,10 +839,10 @@
       .stat-val.is-accent { color: var(--accent); }
 
       .risk-meter-wrap { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; }
-      .risk-track { height: 7px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
-      .risk-fill { height: 100%; border-radius: 999px; transform-origin: left center; transition: transform 200ms var(--ease), background-color 200ms var(--ease); }
+      .risk-track { height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden; border: 1px solid var(--border); }
+      .risk-fill { height: 100%; border-radius: 99px; transform-origin: left center; transition: transform 200ms var(--ease), background-color 200ms var(--ease); }
 
-      .scope-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+      .scope-columns { display: grid; grid-template-columns: 1fr; gap: 14px; }
       .scope-col-head {
         display: flex;
         justify-content: space-between;
@@ -623,39 +874,43 @@
       }
 
       /* Right Column: Live Multi-Format Preview */
-      .preview-sticky { position: sticky; top: 72px; }
+      .preview-sticky { position: static; }
       .preview-tabs {
         display: flex;
         gap: 4px;
         padding: 4px;
         background: var(--surface-2);
-        border: 1px solid var(--border);
-        border-radius: var(--radius-md);
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius-pill);
         overflow-x: auto;
       }
       .preview-tab {
         flex: 1;
-        padding: 8px 10px;
+        padding: 7px 10px;
         border: none;
-        border-radius: var(--radius-sm);
+        border-radius: var(--radius-pill);
         background: transparent;
         color: var(--text-2);
-        font-size: 0.8rem;
-        font-weight: 600;
+        font-size: 0.78rem;
+        font-weight: 700;
         white-space: nowrap;
       }
-      .preview-tab.is-active { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); }
+      .preview-tab.is-active {
+        background: var(--btn-primary-bg);
+        color: var(--btn-primary-ink);
+        box-shadow: var(--btn-primary-shadow);
+      }
       .preview-meta-bar {
         display: flex;
         justify-content: space-between;
-        padding: 9px 22px;
+        padding: 9px 16px;
         background: var(--surface-2);
         border-bottom: 1px solid var(--border);
-        font-size: 0.77rem;
+        font-size: 0.76rem;
         color: var(--muted);
       }
-      .preview-viewport { padding: 20px 22px; max-height: 600px; overflow-y: auto; }
-      .brief-doc { display: flex; flex-direction: column; gap: 16px; }
+      .preview-viewport { padding: 16px; max-height: 540px; overflow-y: auto; }
+      .brief-doc { display: flex; flex-direction: column; gap: 14px; }
       .brief-doc-header {
         display: flex;
         justify-content: space-between;
@@ -666,26 +921,26 @@
       }
       .brief-doc-section { padding-bottom: 12px; border-bottom: 1px solid var(--border); }
       .brief-doc-section:last-child { border-bottom: none; padding-bottom: 0; }
-      .brief-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+      .brief-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
       .brief-table th, .brief-table td { padding: 6px 4px; border-bottom: 1px solid var(--border); text-align: left; }
       .brief-table th:last-child, .brief-table td:last-child { text-align: right; font-family: var(--font-mono); }
-      .brief-table th { color: var(--muted); font-size: 0.76rem; }
+      .brief-table th { color: var(--muted); font-size: 0.74rem; }
       .code-output {
         width: 100%;
-        min-height: 410px;
+        min-height: 360px;
         background: var(--surface-2);
-        border: 1px solid var(--border);
+        border: 1.5px solid var(--border);
         border-radius: var(--radius-md);
         padding: 13px;
         font-family: var(--font-mono);
-        font-size: 0.79rem;
+        font-size: 0.78rem;
         line-height: 1.55;
         color: var(--text);
         white-space: pre-wrap;
         resize: vertical;
       }
       .export-bar {
-        padding: 14px 22px;
+        padding: 13px 16px;
         border-top: 1px solid var(--border);
         background: var(--surface);
         display: flex;
@@ -697,24 +952,24 @@
 
       /* Libraries, Power Tools & Business Vault Views */
       .library-header {
-        padding: 20px 22px;
+        padding: 16px;
         border-bottom: 1px solid var(--border);
         display: flex;
         flex-wrap: wrap;
         justify-content: space-between;
         align-items: center;
-        gap: 12px;
+        gap: 10px;
       }
       .library-tabs {
         display: flex;
         flex-wrap: wrap;
         gap: 6px;
-        padding: 12px 22px;
+        padding: 11px 16px;
         background: var(--surface-2);
         border-bottom: 1px solid var(--border);
       }
       .library-controls {
-        padding: 14px 22px;
+        padding: 12px 16px;
         border-bottom: 1px solid var(--border);
         display: flex;
         flex-wrap: wrap;
@@ -722,13 +977,13 @@
         justify-content: space-between;
         gap: 10px;
       }
-      .search-box { min-width: 240px; flex: 1; max-width: 380px; }
-      .cards-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; padding: 20px 22px; }
+      .search-box { min-width: 180px; flex: 1; }
+      .cards-grid-3 { display: grid; grid-template-columns: 1fr; gap: 12px; padding: 16px; }
       .lib-item-card {
         background: var(--surface);
-        border: 1px solid var(--border);
+        border: 1.5px solid var(--border);
         border-radius: var(--radius-md);
-        padding: 15px;
+        padding: 14px;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
@@ -736,8 +991,8 @@
       }
       .lib-item-card.is-selected { border-color: var(--accent-2); background: var(--accent-2-soft); }
       .lib-item-card.is-locked { background: var(--surface-2); }
-      .lib-item-meta { font-size: 0.75rem; color: var(--muted); font-weight: 600; }
-      .lib-item-title { font-size: 0.96rem; font-weight: 700; color: var(--text); }
+      .lib-item-meta { font-size: 0.74rem; color: var(--muted); font-weight: 700; }
+      .lib-item-title { font-size: 1rem; font-weight: 400; color: var(--text); }
       .lib-item-desc { font-size: 0.83rem; color: var(--text-2); line-height: 1.46; }
       .lib-item-foot {
         display: flex;
@@ -756,11 +1011,11 @@
         color: var(--accent);
       }
 
-      /* Power Tools Split Workbench */
-      .tools-workbench { display: grid; grid-template-columns: 330px minmax(0, 1fr); min-height: 580px; }
+      /* Power Tools Split Workbench (Stacked in 520px Mobile-First Flow) */
+      .tools-workbench { display: grid; grid-template-columns: 1fr; min-height: 520px; }
       .tools-sidebar {
-        border-right: 1px solid var(--border);
-        max-height: 680px;
+        border-bottom: 1px solid var(--border);
+        max-height: 220px;
         overflow-y: auto;
         padding: 10px;
         display: flex;
@@ -781,53 +1036,58 @@
       }
       .tool-nav-btn:hover { background: var(--surface-2); }
       .tool-nav-btn.is-active { background: var(--accent-2-soft); border-color: var(--accent-2); color: var(--accent-2-ink); }
-      .tool-stage { padding: 22px 24px; display: flex; flex-direction: column; gap: 16px; }
+      .tool-stage { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
       .tool-output-box {
         background: var(--surface-2);
-        border: 1px solid var(--border);
+        border: 1.5px solid var(--border);
         border-radius: var(--radius-md);
-        padding: 15px;
+        padding: 14px;
         font-family: var(--font-mono);
-        font-size: 0.81rem;
+        font-size: 0.79rem;
         line-height: 1.55;
         color: var(--text);
         white-space: pre-wrap;
       }
 
       /* Pets Grid */
-      .pets-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; padding: 20px 22px; }
+      .pets-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 16px; }
       .pet-card {
         background: var(--surface);
-        border: 1px solid var(--border);
+        border: 1.5px solid var(--border);
         border-radius: var(--radius-md);
-        padding: 14px;
+        padding: 12px;
         display: flex;
         flex-direction: column;
         align-items: center;
         text-align: center;
-        gap: 7px;
+        gap: 6px;
       }
       .pet-card:hover { border-color: var(--border-strong); }
       .pet-card.is-active { border-color: var(--accent); background: var(--accent-soft); }
 
-      /* Pricing & Unlock Modal */
-      .pro-tiers-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      /* Pricing & Unlock Modal (4-Tier Grid) */
+      .pro-tiers-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
       .pro-tier-card {
         background: var(--surface-2);
-        border: 1px solid var(--border);
+        border: 1.5px solid var(--border);
         border-radius: var(--radius-md);
-        padding: 15px;
+        padding: 13px;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        gap: 9px;
+        gap: 8px;
       }
-      .pro-tier-price { font-family: var(--font-mono); font-size: 1.3rem; font-weight: 800; color: var(--text); }
+      .pro-tier-card.is-featured {
+        border-color: var(--btn-primary-border, var(--accent-2));
+        background: var(--accent-2-soft);
+      }
+      .pro-tier-price { font-family: var(--font-mono); font-size: 1.25rem; font-weight: 800; color: var(--accent); }
+      .pro-tier-name { font-family: var(--font-display); font-size: 1rem; color: var(--text); }
       .unlock-box {
         background: var(--surface-2);
-        border: 1px solid var(--border);
+        border: 1.5px solid var(--border);
         border-radius: var(--radius-md);
-        padding: 14px;
+        padding: 13px;
         display: flex;
         flex-direction: column;
         gap: 10px;
@@ -837,74 +1097,70 @@
       .modal-backdrop {
         position: fixed;
         inset: 0;
-        background: rgba(0, 0, 0, 0.56);
+        background: rgba(28, 15, 19, 0.56);
         z-index: 80;
         display: none;
         align-items: center;
         justify-content: center;
-        padding: 16px;
+        padding: 14px;
       }
       .modal-backdrop.is-open { display: flex; }
       .modal-card {
         width: 100%;
-        max-width: 720px;
+        max-width: 500px;
         max-height: 90vh;
         background: var(--surface);
-        border: 1px solid var(--border);
+        border: var(--card-border-width, 1.5px) solid var(--border);
         border-radius: var(--radius-card);
         box-shadow: var(--shadow-modal);
         display: flex;
         flex-direction: column;
         overflow: hidden;
       }
-      .modal-head { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
-      .modal-body { padding: 18px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
-      .modal-foot { padding: 13px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+      .modal-head { padding: 15px 18px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+      .modal-body { padding: 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 13px; }
+      .modal-foot { padding: 12px 18px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
       .toast {
         position: fixed;
-        bottom: 20px;
-        right: 20px;
+        bottom: 18px;
+        left: 50%;
         z-index: 100;
         background: var(--text);
         color: var(--bg);
-        padding: 10px 17px;
+        padding: 10px 18px;
         border-radius: var(--radius-pill);
-        font-size: 0.85rem;
-        font-weight: 600;
+        font-size: 0.83rem;
+        font-weight: 700;
         opacity: 0;
-        transform: translateY(8px);
+        transform: translate(-50%, 8px);
         pointer-events: none;
         transition: opacity 160ms var(--ease), transform 160ms var(--ease);
+        white-space: nowrap;
+        max-width: calc(100vw - 28px);
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
-      .toast.is-visible { opacity: 1; transform: translateY(0); }
+      .toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
 
       /* Bottom Promo Bar */
-      .promo-bar { max-width: 1440px; margin: 0 auto 24px; padding: 0 24px; }
+      .promo-bar { max-width: 520px; margin: 0 auto 24px; padding: 0 14px; }
       .promo-inner {
         background: var(--surface);
-        border: 1px solid var(--border);
+        border: var(--card-border-width, 1.5px) solid var(--border);
         border-radius: var(--radius-card);
-        padding: 13px 18px;
+        padding: 13px 16px;
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
         gap: 10px;
+        box-shadow: var(--shadow-card);
       }
 
-      /* Responsive */
-      @media (max-width: 1060px) {
-        .hero-strip, .workspace-grid, .tools-workbench { grid-template-columns: 1fr; }
-        .preview-sticky { position: static; }
-        .cards-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        .tools-sidebar { border-right: none; border-bottom: 1px solid var(--border); max-height: 230px; }
-      }
-      @media (max-width: 680px) {
-        .topbar-inner { padding: 10px 14px; gap: 10px; }
-        .studio-shell { padding: 14px 14px 32px; }
-        .form-grid-2, .form-grid-3, .scope-columns, .finance-strip, .cards-grid-3, .pro-tiers-grid { grid-template-columns: 1fr; }
-        .deliverable-row { grid-template-columns: 1fr 72px auto; }
-        .deliverable-row .deliv-spec { grid-column: 1 / -1; }
+      /* Responsive Narrow Mobile Tweaks */
+      @media (max-width: 440px) {
+        .form-grid-2, .form-grid-3, .pets-grid, .pro-tiers-grid { grid-template-columns: 1fr; }
+        .deliverable-row { grid-template-columns: 1fr 68px auto; }
       }
       @media print {
         .topbar, .theme-strip, .hero-strip, .left-panel, .preview-tabs, .preview-meta-bar, .export-bar, .promo-bar, .modal-backdrop, .toast { display: none !important; }
@@ -918,7 +1174,15 @@
     <!-- Top Navigation Bar -->
     <header class="topbar">
       <div class="topbar-inner">
-        <a href="#top" class="brand-wordmark" id="brandHomeLink">HandleVault</a>
+        <div class="topbar-row">
+          <a href="#top" class="brand-wordmark" id="brandHomeLink">Handle<span class="brand-accent">Vault</span></a>
+          <div class="topbar-actions">
+            <button type="button" class="btn-pill btn-secondary btn-sm" id="themeToggleBtn" title="Quick Light/Dark Toggle">
+              <span id="themeIconLabel">Dark Mode</span>
+            </button>
+            <button type="button" class="btn-pill btn-primary btn-sm" id="topCopyBtn">Copy Brief</button>
+          </div>
+        </div>
         <nav class="topbar-nav" aria-label="Studio Sections">
           <button type="button" class="nav-link is-active" data-nav="studio">Brief Studio</button>
           <button type="button" class="nav-link" data-nav="libraries">33× Libraries</button>
@@ -926,12 +1190,6 @@
           <button type="button" class="nav-link" data-nav="vault">Business Vault</button>
           <button type="button" class="nav-link" data-nav="support">Themes &amp; Pro</button>
         </nav>
-        <div class="topbar-actions">
-          <button type="button" class="btn-pill btn-secondary btn-sm" id="themeToggleBtn" title="Quick Light/Dark Toggle">
-            <span id="themeIconLabel">Dark Mode</span>
-          </button>
-          <button type="button" class="btn-pill btn-primary btn-sm" id="topCopyBtn">Copy Brief</button>
-        </div>
       </div>
     </header>
 
@@ -940,14 +1198,14 @@
       <section id="view-studio" class="view-panel is-active">
         <!-- Global Free + Pro Theme Bar -->
         <div class="theme-strip" aria-label="Global Studio Themes">
-          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <strong style="font-size:0.84rem;">Page Theme:</strong>
-            <div class="theme-pills-row" id="studioThemeStrip"></div>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+            <div style="display:flex; align-items:center; gap:7px;">
+              <strong style="font-size:0.84rem;">Page Theme:</strong>
+              <span class="section-meta" id="planBadgeTop">Free Core Plan</span>
+            </div>
+            <button type="button" class="btn-pill btn-lime btn-sm" id="topUnlockTriggerBtn">Ko-fi Tiers ($4–$99)</button>
           </div>
-          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <span class="section-meta" id="planBadgeTop">Free Core Plan</span>
-            <button type="button" class="btn-pill btn-lime btn-sm" id="topUnlockTriggerBtn">Pro &amp; Ko-fi ($4 / ₱229+)</button>
-          </div>
+          <div class="theme-pills-row" id="studioThemeStrip"></div>
         </div>
 
         <!-- 5 Free Core Brief Modes + Mascot Receptionist -->
@@ -955,10 +1213,10 @@
           <div class="card hero-intro-card">
             <div>
               <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
-                <span class="section-meta" id="liveModeLabel">Short-Form Video &amp; Reel Editing Brief</span>
-                <span class="section-meta">5 Free Core Brief Modes · 100% Client-Side</span>
+                <span class="app-intake-tag" id="liveModeLabel">Short-Form Video &amp; Reel Editing Brief</span>
+                <span class="section-meta">5 Free Modes · 100% Static</span>
               </div>
-              <h1 class="hero-title" style="margin-top:4px;">5-in-1 Client Intake &amp; Scope Brief Studio</h1>
+              <h1 class="hero-title" style="margin-top:8px;">5-in-1 <span class="hero-title-accent">Client Intake</span> &amp; Scope Brief Studio</h1>
               <p class="hero-subtitle">Pick a brief mode, lock deliverables &amp; out-of-scope guardrails, and export Notion Markdown or DM copy in one click.</p>
             </div>
             <div class="modes-pills" id="modesPillsContainer" role="tablist" aria-label="5 Core Brief Modes"></div>
@@ -1000,8 +1258,8 @@
             <!-- Section 1: Client & Project Basics -->
             <div class="panel-section">
               <div class="section-head">
-                <h2 class="section-title">1. Client &amp; Project Basics</h2>
-                <span class="section-meta">Auto-saved locally</span>
+                <h2 class="section-title"><span class="section-num">1.</span> Client &amp; Project Basics</h2>
+                <span class="app-intake-tag">Auto-saved locally</span>
               </div>
               <div class="form-grid-2">
                 <div class="field">
@@ -1099,7 +1357,7 @@
                   <label for="feeBufferInput">Fee / Tax Buffer (%)</label>
                   <input id="feeBufferInput" class="input tabular" type="number" min="0" max="50" step="0.5" />
                 </div>
-                <div class="field" style="grid-column:span 2;">
+                <div class="field full">
                   <label for="paymentMethodInput">Payment Channels</label>
                   <input id="paymentMethodInput" class="input" type="text" placeholder="Bank Transfer / GCash / Wise / PayPal" />
                 </div>
@@ -1283,33 +1541,33 @@
           <div class="card panel-card">
             <div class="panel-section">
               <div class="section-head">
-                <h2 class="section-title">Global Studio Themes (4 Free + 4 Pro)</h2>
+                <h2 class="section-title">Global Studio Themes (6 Free + 4 Pro)</h2>
                 <span class="section-meta" id="proStatusReadout">Plan: Free Core</span>
               </div>
-              <p class="section-meta" style="margin-bottom:12px;">Free themes update every surface, input, card, tab, and preview immediately via CSS variables.</p>
+              <p class="section-meta" style="margin-bottom:12px;">Default Cute Red &amp; Yellow-Green Power theme plus 5 more free themes and 4 Pro packs — all switchable anytime.</p>
               <div id="themePresetsGrid" class="pro-tiers-grid"></div>
             </div>
             <div class="panel-section">
               <div class="section-head">
                 <h2 class="section-title">JSON Custom Theme Override (Pro)</h2>
-                <button type="button" class="btn-pill btn-ghost btn-sm" id="resetThemeBtn">Restore Free Default</button>
+                <button type="button" class="btn-pill btn-ghost btn-sm" id="resetThemeBtn">Restore Cute Power Default</button>
               </div>
               <div class="form-grid-2">
                 <div class="field">
-                  <label for="themeRedInput">Primary Accent (--accent)</label>
-                  <input id="themeRedInput" class="input" type="color" value="#DC4335" />
+                  <label for="themeRedInput">Primary Accent (--acc)</label>
+                  <input id="themeRedInput" class="input" type="color" value="#FF3B5C" />
                 </div>
                 <div class="field">
                   <label for="themeLimeInput">Secondary Accent (--accent-2)</label>
-                  <input id="themeLimeInput" class="input" type="color" value="#6E9E14" />
+                  <input id="themeLimeInput" class="input" type="color" value="#68C215" />
                 </div>
                 <div class="field">
                   <label for="themeCanvasInput">Page Canvas (--bg)</label>
-                  <input id="themeCanvasInput" class="input" type="color" value="#FAF7F2" />
+                  <input id="themeCanvasInput" class="input" type="color" value="#FFF0F3" />
                 </div>
                 <div class="field">
                   <label for="themeRadiusInput">Card Radius (px)</label>
-                  <input id="themeRadiusInput" class="input tabular" type="number" min="4" max="32" value="18" />
+                  <input id="themeRadiusInput" class="input tabular" type="number" min="4" max="32" value="22" />
                 </div>
                 <div class="field full">
                   <label for="themeJsonTextarea">Theme JSON</label>
@@ -1323,29 +1581,49 @@
             </div>
           </div>
 
-          <!-- Right: Starter Pricing, Ko-fi Link, Unlock Code & Promo Bar -->
+          <!-- Right: 4-Tier Ko-fi Pricing, Unlock Code & Promo Bar -->
           <div class="card panel-card">
             <div class="panel-section">
               <div class="section-head">
-                <h2 class="section-title">HandleVault Starter Tiers &amp; Ko-fi Unlock</h2>
+                <h2 class="section-title">HandleVault 4-Tier Ko-fi Support &amp; Unlock</h2>
                 <button type="button" id="proLockToggleBtn" class="btn-pill btn-ghost btn-sm" style="display:none;">Lock Back to Free</button>
               </div>
-              <div class="pro-tiers-grid" style="margin-bottom:14px;">
+              <div id="supportTiersGrid" class="pro-tiers-grid" style="margin-bottom:14px;">
                 <div class="pro-tier-card">
                   <div>
-                    <div class="section-meta">Personal / Creator Starter</div>
-                    <div class="pro-tier-price">$4 <span class="section-meta">/ ₱229</span></div>
+                    <div class="section-meta">Tier 1 · Starter / Lite</div>
+                    <div class="pro-tier-price">$4</div>
+                    <div class="pro-tier-name">Starter / Lite</div>
                   </div>
-                  <p class="section-meta">4 Pro theme packs, custom JSON theme studio, &amp; solo creator playbooks.</p>
-                  <a href="https://ko-fi.com/handlevaultofficial" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary btn-sm">Get Starter on Ko-fi</a>
+                  <p class="section-meta">Entry supporter tier with quick starter intake templates/presets and basic unlock access.</p>
+                  <a href="https://ko-fi.com/handlevaultofficial" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary btn-sm">Get Starter ($4)</a>
                 </div>
                 <div class="pro-tier-card">
                   <div>
-                    <div class="section-meta">Business / Agency Vault</div>
-                    <div class="pro-tier-price">$12 <span class="section-meta">/ ₱699</span></div>
+                    <div class="section-meta">Tier 2 · Creator Pro</div>
+                    <div class="pro-tier-price">$19</div>
+                    <div class="pro-tier-name">Pro</div>
                   </div>
-                  <p class="section-meta">All 33 Business &amp; Partnership playbooks + agency NDA, retainer &amp; white-label tools.</p>
-                  <a href="https://ko-fi.com/handlevaultofficial" target="_blank" rel="noopener noreferrer" class="btn-pill btn-lime btn-sm">Get Business on Ko-fi</a>
+                  <p class="section-meta">Extra intake templates/themes, expanded question/brief libraries, and enhanced export options.</p>
+                  <a href="https://ko-fi.com/handlevaultofficial/shop" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary btn-sm">Get Pro ($19)</a>
+                </div>
+                <div class="pro-tier-card">
+                  <div>
+                    <div class="section-meta">Tier 3 · Client Workflows</div>
+                    <div class="pro-tier-price">$59</div>
+                    <div class="pro-tier-name">Business</div>
+                  </div>
+                  <p class="section-meta">Client-facing intake workflows, expanded modules/libraries, and multi-project usage.</p>
+                  <a href="https://ko-fi.com/handlevaultofficial/shop" target="_blank" rel="noopener noreferrer" class="btn-pill btn-lime btn-sm">Get Business ($59)</a>
+                </div>
+                <div class="pro-tier-card is-featured">
+                  <div>
+                    <div class="section-meta" style="color:var(--accent-2-ink);">Tier 4 · Best Value</div>
+                    <div class="pro-tier-price">$99</div>
+                    <div class="pro-tier-name">All-Access / Agency Vault</div>
+                  </div>
+                  <p class="section-meta">Full unlock across tiers/modules, complete library &amp; playbook access, and unlimited creator/agency usage.</p>
+                  <a href="https://ko-fi.com/handlevaultofficial/shop" target="_blank" rel="noopener noreferrer" class="btn-pill btn-primary btn-sm">Get All-Access ($99)</a>
                 </div>
               </div>
 
@@ -1430,9 +1708,59 @@
         'use strict';
 
         /* ==================================================================
-           DATA: THEMES (4 FREE + 4 PRO), CURRENCIES, 5 MODES, 33 PETS
+           DATA: THEMES (6 FREE INCL. CUTE POWER + 4 PRO), KO-FI 4-TIER CONFIG
            ================================================================== */
+        const KOFI_CONFIG = {
+          handle: 'handlevaultofficial',
+          profileUrl: 'https://ko-fi.com/handlevaultofficial',
+          shopUrl: 'https://ko-fi.com/handlevaultofficial/shop',
+          tiers: [
+            {
+              id: 'starter',
+              name: 'Starter / Lite',
+              priceLabel: '$4',
+              subLabel: 'Tier 1 · Supporter',
+              description: 'Entry supporter tier with quick starter intake templates/presets and basic unlock access.',
+              ctaLabel: 'Get Starter ($4)',
+              url: 'https://ko-fi.com/handlevaultofficial',
+              featured: false
+            },
+            {
+              id: 'pro',
+              name: 'Pro',
+              priceLabel: '$19',
+              subLabel: 'Tier 2 · Creator Pro',
+              description: 'Extra intake templates/themes, expanded question/brief libraries, and enhanced export options.',
+              ctaLabel: 'Get Pro ($19)',
+              url: 'https://ko-fi.com/handlevaultofficial/shop',
+              featured: false
+            },
+            {
+              id: 'business',
+              name: 'Business',
+              priceLabel: '$59',
+              subLabel: 'Tier 3 · Workflows',
+              description: 'Client-facing intake workflows, expanded modules/libraries, and multi-project usage.',
+              ctaLabel: 'Get Business ($59)',
+              url: 'https://ko-fi.com/handlevaultofficial/shop',
+              featured: false
+            },
+            {
+              id: 'all-access',
+              name: 'All-Access / Agency Vault',
+              priceLabel: '$99',
+              subLabel: 'Tier 4 · Best Value',
+              description: 'Full unlock across tiers/modules, complete library & playbook access, and unlimited creator/agency usage.',
+              ctaLabel: 'Get All-Access ($99)',
+              url: 'https://ko-fi.com/handlevaultofficial/shop',
+              featured: true
+            }
+          ]
+        };
+
         const THEME_PRESETS = [
+          { id: 'cute-power-light', name: 'Cute Red & Yellow-Green Power', mode: 'light', pro: false, swatches: ['#FFF0F3', '#FFFFFF', '#FF3B5C', '#8AE62E'] },
+          { id: 'cute-power-dark', name: 'Cute Power Dark', mode: 'dark', pro: false, swatches: ['#1C0F13', '#331B22', '#FF5C77', '#9BE63B'] },
           { id: 'mochi-cream', name: 'Mochi Cream & Red', mode: 'light', pro: false, swatches: ['#FAF7F2', '#FFFFFF', '#DC4335', '#6E9E14'] },
           { id: 'mint-slate', name: 'Studio Mint & Slate', mode: 'light', pro: false, swatches: ['#F2F7F4', '#FFFFFF', '#0D9488', '#2563EB'] },
           { id: 'sand-espresso', name: 'Warm Sand & Espresso', mode: 'light', pro: false, swatches: ['#F6EFE6', '#FFFDF9', '#B45309', '#4D7C0F'] },
@@ -2294,10 +2622,10 @@
         };
 
         const DEFAULT_CUSTOM_THEME = {
-          accentRed: '#DC4335',
-          accentLime: '#6E9E14',
-          bgCanvasLight: '#FAF7F2',
-          cardRadiusPx: 18
+          accentRed: '#FF3B5C',
+          accentLime: '#68C215',
+          bgCanvasLight: '#FFF0F3',
+          cardRadiusPx: 22
         };
 
         const DEFAULT_PROMO = {
@@ -2395,7 +2723,7 @@
         let customTheme = loadJSON(STORAGE_KEYS.CUSTOM_THEME, DEFAULT_CUSTOM_THEME);
         let promoConfig = loadJSON(STORAGE_KEYS.PROMO, DEFAULT_PROMO);
         let isProUnlocked = localStorage.getItem(STORAGE_KEYS.PRO) === 'true' || localStorage.getItem('isProUnlocked') === 'true';
-        let activeThemeId = localStorage.getItem(STORAGE_KEYS.THEME_ID) || 'mochi-cream';
+        let activeThemeId = localStorage.getItem(STORAGE_KEYS.THEME_ID) || 'cute-power-light';
         let mascotMood = 'happy';
         let toastTimer = null;
 
@@ -2434,7 +2762,7 @@
         /* ---------- Global Theme Application (Strict CSS Variable Cascade) ---------- */
         function clearInlineThemeVars() {
           const st = document.documentElement.style;
-          ['--bg', '--surface', '--text', '--accent', '--accent-hover', '--accent-2', '--radius-card'].forEach(p => st.removeProperty(p));
+          ['--bg', '--bg-gradient', '--card', '--surface', '--ink', '--text', '--acc', '--accent', '--accent-hover', '--soft', '--accent-soft', '--accent-2', '--radius-card'].forEach(p => st.removeProperty(p));
         }
 
         function applyThemeById(themeId, silent = false) {
@@ -2458,7 +2786,12 @@
 
         function toggleLightDarkQuick() {
           const cur = THEME_PRESETS.find(t => t.id === activeThemeId) || THEME_PRESETS[0];
-          const nextId = cur.mode === 'dark' ? 'mochi-cream' : 'midnight-dark';
+          let nextId = 'cute-power-dark';
+          if (cur.id === 'cute-power-light') nextId = 'cute-power-dark';
+          else if (cur.id === 'cute-power-dark') nextId = 'cute-power-light';
+          else if (cur.id === 'midnight-dark') nextId = 'mochi-cream';
+          else if (cur.mode === 'dark') nextId = 'cute-power-light';
+          else nextId = 'midnight-dark';
           applyThemeById(nextId, false);
         }
 
@@ -2470,15 +2803,19 @@
           customTheme = { ...DEFAULT_CUSTOM_THEME, ...tokens };
           const st = document.documentElement.style;
           if (customTheme.accentRed) {
+            st.setProperty('--acc', customTheme.accentRed);
             st.setProperty('--accent', customTheme.accentRed);
             st.setProperty('--accent-hover', customTheme.accentRed);
           }
           if (customTheme.accentLime) st.setProperty('--accent-2', customTheme.accentLime);
           const cur = THEME_PRESETS.find(t => t.id === activeThemeId);
           if (!cur || cur.mode === 'light') {
-            if (customTheme.bgCanvasLight) st.setProperty('--bg', customTheme.bgCanvasLight);
+            if (customTheme.bgCanvasLight) {
+              st.setProperty('--bg', customTheme.bgCanvasLight);
+              st.setProperty('--bg-gradient', 'none');
+            }
           }
-          st.setProperty('--radius-card', `${Number(customTheme.cardRadiusPx) || 18}px`);
+          st.setProperty('--radius-card', `${Number(customTheme.cardRadiusPx) || 22}px`);
           localStorage.setItem(STORAGE_KEYS.CUSTOM_THEME, JSON.stringify(customTheme));
         }
 
@@ -2492,6 +2829,7 @@
               <button type="button" class="theme-chip ${active ? 'is-active' : ''}" data-theme-chip="${t.id}" title="${esc(t.name)}">
                 <span class="swatch-dot" style="background:${t.swatches[0]};"></span>
                 <span class="swatch-dot" style="background:${t.swatches[2]};"></span>
+                <span class="swatch-dot" style="background:${t.swatches[3]};"></span>
                 <span>${esc(t.name)}</span>
                 ${locked ? LOCK_ICON_SVG : ''}
               </button>
@@ -2504,7 +2842,7 @@
           const badge = document.getElementById('planBadgeTop');
           const topBtn = document.getElementById('topUnlockTriggerBtn');
           if (badge) badge.textContent = isProUnlocked ? 'Pro Unlocked ✓' : 'Free Core Plan';
-          if (topBtn) topBtn.textContent = isProUnlocked ? 'Pro Active ✓' : 'Pro & Ko-fi ($4 / ₱229+)';
+          if (topBtn) topBtn.textContent = isProUnlocked ? 'Pro Active ✓' : 'Ko-fi Tiers ($4–$99)';
         }
 
         function renderThemePresetsGrid() {
@@ -2514,14 +2852,14 @@
             const locked = p.pro && !isProUnlocked;
             const active = activeThemeId === p.id;
             return `
-              <button type="button" class="pro-tier-card" style="text-align:left; ${active ? 'border-color:var(--accent); background:var(--accent-soft);' : ''}" data-preset-id="${p.id}">
+              <button type="button" class="pro-tier-card" style="text-align:left; ${active ? 'border-color:var(--accent-2); background:var(--accent-2-soft);' : ''}" data-preset-id="${p.id}">
                 <div style="display:flex; width:100%; justify-content:space-between; align-items:center; gap:6px;">
                   <div style="display:flex; gap:5px;">
                     ${p.swatches.map(c => `<span class="swatch-dot" style="width:14px;height:14px;background:${c};"></span>`).join('')}
                   </div>
                   ${locked ? `<span class="lock-badge">${LOCK_ICON_SVG}<span>Pro</span></span>` : `<span class="section-meta">${p.pro ? 'Pro' : 'Free'}</span>`}
                 </div>
-                <div style="font-weight:700; font-size:0.88rem; color:var(--text);">${esc(p.name)}</div>
+                <div style="font-weight:700; font-size:0.86rem; color:var(--text);">${esc(p.name)}</div>
               </button>
             `;
           }).join('');
@@ -2530,14 +2868,14 @@
           });
         }
 
-        /* ---------- Pro Unlock Flow & Ko-fi Integration ---------- */
+        /* ---------- Pro Unlock Flow & Ko-fi 4-Tier Integration ---------- */
         function setProUnlocked(unlocked, toastMsg) {
           isProUnlocked = !!unlocked;
           localStorage.setItem(STORAGE_KEYS.PRO, String(isProUnlocked));
           if (!isProUnlocked) {
             const cur = THEME_PRESETS.find(t => t.id === activeThemeId);
             if (!cur || cur.pro) {
-              applyThemeById('mochi-cream', true);
+              applyThemeById('cute-power-light', true);
             } else {
               clearInlineThemeVars();
             }
@@ -2597,30 +2935,24 @@
         }
 
         function openProUnlockModal(featureLabel = 'Pro Themes & Business/Partnership Modules') {
-          openModal(
-            'Unlock HandleVault Pro',
-            `
-              <p style="font-size:0.89rem; color:var(--text-2);">
-                Unlock <strong>${esc(featureLabel)}</strong>, 4 Pro themes + JSON customizer, and all 33 Business &amp; Agency Partnership modules. Core 5-in-1 Brief Studio &amp; 4 Free Themes remain 100% free.
-              </p>
-              <div class="pro-tiers-grid">
-                <div class="pro-tier-card">
-                  <div>
-                    <div class="section-meta">Personal / Creator Starter</div>
-                    <div class="pro-tier-price">$4 <span class="section-meta">/ ₱229</span></div>
-                  </div>
-                  <div class="section-meta">Pro Themes, JSON Theme Studio &amp; Solo Creator Playbooks.</div>
-                  <a href="https://ko-fi.com/handlevaultofficial" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary btn-sm">Get Starter on Ko-fi</a>
-                </div>
-                <div class="pro-tier-card">
-                  <div>
-                    <div class="section-meta">Business / Agency &amp; Partnership</div>
-                    <div class="pro-tier-price">$12 <span class="section-meta">/ ₱699</span></div>
-                  </div>
-                  <div class="section-meta">All 33 Business &amp; Partnership Playbooks + Agency NDA &amp; Retainer Tools.</div>
-                  <a href="https://ko-fi.com/handlevaultofficial" target="_blank" rel="noopener noreferrer" class="btn-pill btn-lime btn-sm">Get Business on Ko-fi</a>
-                </div>
+          const tiersHtml = KOFI_CONFIG.tiers.map(t => `
+            <div class="pro-tier-card ${t.featured ? 'is-featured' : ''}">
+              <div>
+                <div class="section-meta">${esc(t.subLabel)}</div>
+                <div class="pro-tier-price">${esc(t.priceLabel)}</div>
+                <div class="pro-tier-name">${esc(t.name)}</div>
               </div>
+              <div class="section-meta">${esc(t.description)}</div>
+              <a href="${esc(t.url)}" target="_blank" rel="noopener noreferrer" class="btn-pill ${t.featured ? 'btn-primary' : 'btn-secondary'} btn-sm">${esc(t.ctaLabel)}</a>
+            </div>
+          `).join('');
+          openModal(
+            'Unlock HandleVault Pro & Tiers',
+            `
+              <p style="font-size:0.88rem; color:var(--text-2);">
+                Unlock <strong>${esc(featureLabel)}</strong>, 4 Pro themes + JSON customizer, and all Business &amp; Agency Vault playbooks. Core 5-in-1 Client Intake &amp; 6 Free Themes stay 100% free.
+              </p>
+              <div class="pro-tiers-grid">${tiersHtml}</div>
               <div class="unlock-box">
                 <div class="field">
                   <label for="modalUnlockCodeInput">Enter Unlock Code (e.g., HANDLEVAULT-PRO or VAULT33)</label>
@@ -2639,7 +2971,7 @@
               </div>
             `,
             `
-              <a href="https://ko-fi.com/handlevaultofficial" target="_blank" rel="noopener noreferrer" class="btn-pill btn-lime btn-sm">Visit ko-fi.com/handlevaultofficial</a>
+              <a href="${KOFI_CONFIG.profileUrl}" target="_blank" rel="noopener noreferrer" class="btn-pill btn-lime btn-sm">Visit ko-fi.com/handlevaultofficial</a>
               <button type="button" id="modalUnlockCloseBtn" class="btn-pill btn-ghost btn-sm">Close</button>
             `
           );
@@ -3112,8 +3444,8 @@
               <div class="brief-doc">
                 <div class="brief-doc-header">
                   <div>
-                    <div class="section-meta">${esc(activeMode ? activeMode.fullName : 'Project Scope Brief')}</div>
-                    <h3 style="font-size:1.15rem; margin-top:3px;">${esc(state.projectTitle || 'Untitled Project Brief')}</h3>
+                    <span class="app-intake-tag">${esc(activeMode ? activeMode.fullName : 'Project Scope Brief')}</span>
+                    <h3 style="font-size:1.18rem; margin-top:6px;">${esc(state.projectTitle || 'Untitled Project Brief')}</h3>
                     <div class="section-meta" style="margin-top:4px;">
                       <span>${esc(state.clientName || 'Client TBD')}</span> · <span>${esc(state.brandHandle || '@brand')}</span> · <span>${state.isRush ? 'Rush Turnaround' : 'Standard Turnaround'}</span>
                     </div>
@@ -3811,9 +4143,9 @@
           document.getElementById('resetThemeBtn').addEventListener('click', () => {
             customTheme = { ...DEFAULT_CUSTOM_THEME };
             localStorage.setItem(STORAGE_KEYS.CUSTOM_THEME, JSON.stringify(customTheme));
-            applyThemeById('mochi-cream', true);
+            applyThemeById('cute-power-light', true);
             syncSupportAndThemeInputs();
-            showToast('Restored default Mochi Cream theme');
+            showToast('Restored Cute Red & Yellow-Green Power theme');
           });
 
           document.getElementById('savePromoBtn').addEventListener('click', () => {
@@ -3847,7 +4179,7 @@
 
         function boot() {
           const initialTheme = THEME_PRESETS.find(t => t.id === activeThemeId) || THEME_PRESETS[0];
-          if (initialTheme.pro && !isProUnlocked) activeThemeId = 'mochi-cream';
+          if (initialTheme.pro && !isProUnlocked) activeThemeId = 'cute-power-light';
           applyThemeById(activeThemeId, true);
           if (isProUnlocked && localStorage.getItem(STORAGE_KEYS.CUSTOM_THEME)) {
             applyCustomThemeTokens(customTheme);
