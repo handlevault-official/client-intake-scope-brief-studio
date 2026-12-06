@@ -1,3 +1,1924 @@
+<!--
+  ==========================================================================
+  HandleVault — 5-in-1 Client Intake & Scope Brief Studio
+  Single-File Static Web App (HTML5 + CSS3 + Vanilla JavaScript)
+  100% Client-Side · Zero Backend Dependencies · Full localStorage Persistence
+  ==========================================================================
+
+  HOW TO DEPLOY DIRECTLY TO GITHUB PAGES:
+  1. Create a GitHub repository (e.g., "handlevault-studio").
+  2. Upload this single `index.html` file to the root of the `main` branch.
+  3. Open Repository Settings -> Pages -> Source: "Deploy from a branch".
+  4. Select Branch: `main`, Folder: `/ (root)` and click Save.
+  5. Open https://<your-username>.github.io/<repo-name>/ in any browser.
+  ==========================================================================
+-->
+<!doctype html>
+<html lang="en" data-theme="mochi-cream">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HandleVault — 5-in-1 Client Intake &amp; Scope Brief Studio</title>
+    <meta
+      name="description"
+      content="100% client-side static studio for freelancers and creators to build client briefs, prevent scope creep, generate Notion/DM/intake exports, and explore 33x libraries."
+    />
+    <meta property="og:title" content="HandleVault — 5-in-1 Client Intake &amp; Scope Brief Studio" />
+    <meta
+      property="og:description"
+      content="Build client intake briefs, lock scope guardrails, calculate deposit splits, and export Notion Markdown or DM summaries instantly."
+    />
+    <meta property="og:type" content="website" />
+    <style>
+      /* ====================================================================
+         1. GLOBAL THEME VARIABLES (Consistent Cascade Across All Components)
+         ==================================================================== */
+      :root,
+      [data-theme="mochi-cream"] {
+        --bg: #FAF7F2;
+        --surface: #FFFFFF;
+        --surface-2: #F3EFE7;
+        --surface-hover: #EAE4D8;
+        --text: #1C1917;
+        --text-2: #57534E;
+        --muted: #78716C;
+        --border: #E5DFD3;
+        --border-strong: #CEC5B4;
+        --accent: #DC4335;
+        --accent-hover: #C23528;
+        --accent-ink: #FFFFFF;
+        --accent-soft: #FDECE9;
+        --accent-2: #6E9E14;
+        --accent-2-soft: #EEF7DA;
+        --accent-2-ink: #355106;
+        --danger: #DC2626;
+        --danger-soft: #FEE2E2;
+        --success: #16A34A;
+        --success-soft: #DCFCE7;
+        --warning: #C27803;
+        --radius-card: 18px;
+        --radius-md: 12px;
+        --radius-sm: 8px;
+        --radius-pill: 9999px;
+        --shadow-card: 0 1px 2px rgba(28, 25, 23, 0.04), 0 4px 14px rgba(28, 25, 23, 0.03);
+        --shadow-modal: 0 18px 48px rgba(0, 0, 0, 0.22);
+        --font-display: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+        --font-body: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+        --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        --ease: cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      [data-theme="mint-slate"] {
+        --bg: #F2F7F4;
+        --surface: #FFFFFF;
+        --surface-2: #E6F0EA;
+        --surface-hover: #D8E7DF;
+        --text: #0F172A;
+        --text-2: #334155;
+        --muted: #64748B;
+        --border: #D2E2D9;
+        --border-strong: #B5CEC0;
+        --accent: #0D9488;
+        --accent-hover: #0F766E;
+        --accent-ink: #FFFFFF;
+        --accent-soft: #CCFBF1;
+        --accent-2: #2563EB;
+        --accent-2-soft: #DBEAFE;
+        --accent-2-ink: #1E40AF;
+        --danger: #DC2626;
+        --danger-soft: #FEE2E2;
+        --success: #16A34A;
+        --success-soft: #DCFCE7;
+        --warning: #D97706;
+      }
+
+      [data-theme="sand-espresso"] {
+        --bg: #F6EFE6;
+        --surface: #FFFDF9;
+        --surface-2: #ECE1D2;
+        --surface-hover: #E2D3BF;
+        --text: #2A1E17;
+        --text-2: #5C4638;
+        --muted: #846D5E;
+        --border: #DFD1BE;
+        --border-strong: #C9B59B;
+        --accent: #B45309;
+        --accent-hover: #92400E;
+        --accent-ink: #FFFFFF;
+        --accent-soft: #FEF3C7;
+        --accent-2: #4D7C0F;
+        --accent-2-soft: #ECFCCB;
+        --accent-2-ink: #365314;
+        --danger: #B91C1C;
+        --danger-soft: #FEE2E2;
+        --success: #15803D;
+        --success-soft: #DCFCE7;
+        --warning: #B45309;
+      }
+
+      [data-theme="midnight-dark"] {
+        --bg: #111214;
+        --surface: #1A1C20;
+        --surface-2: #24272D;
+        --surface-hover: #2E323A;
+        --text: #F4F4F5;
+        --text-2: #C4C7CE;
+        --muted: #8E94A0;
+        --border: #2F333B;
+        --border-strong: #434854;
+        --accent: #EB5B4D;
+        --accent-hover: #DC4335;
+        --accent-ink: #FFFFFF;
+        --accent-soft: rgba(235, 91, 77, 0.18);
+        --accent-2: #94CF26;
+        --accent-2-soft: rgba(148, 207, 38, 0.16);
+        --accent-2-ink: #CEF285;
+        --danger: #F87171;
+        --danger-soft: rgba(248, 113, 113, 0.16);
+        --success: #4ADE80;
+        --success-soft: rgba(74, 222, 128, 0.16);
+        --warning: #FBBF24;
+        --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.35);
+      }
+
+      /* Pro Theme Packs */
+      [data-theme="pro-sakura"] {
+        --bg: #FDF5F7;
+        --surface: #FFFFFF;
+        --surface-2: #F8E8EE;
+        --surface-hover: #F2D8E1;
+        --text: #27151C;
+        --text-2: #613E4B;
+        --muted: #8B6875;
+        --border: #EED5DE;
+        --border-strong: #DCB5C3;
+        --accent: #D6336C;
+        --accent-hover: #B82357;
+        --accent-ink: #FFFFFF;
+        --accent-soft: #FCE7F3;
+        --accent-2: #6E9E14;
+        --accent-2-soft: #EEF7DA;
+        --accent-2-ink: #355106;
+        --danger: #DC2626;
+        --danger-soft: #FEE2E2;
+        --success: #16A34A;
+        --success-soft: #DCFCE7;
+        --warning: #C27803;
+      }
+
+      [data-theme="pro-obsidian"] {
+        --bg: #0D0E11;
+        --surface: #15171C;
+        --surface-2: #1F2229;
+        --surface-hover: #292D36;
+        --text: #F8FAFC;
+        --text-2: #CBD5E1;
+        --muted: #94A3B8;
+        --border: #2B303B;
+        --border-strong: #3E4554;
+        --accent: #EAB308;
+        --accent-hover: #CA8A04;
+        --accent-ink: #111214;
+        --accent-soft: rgba(234, 179, 8, 0.16);
+        --accent-2: #38BDF8;
+        --accent-2-soft: rgba(56, 189, 248, 0.16);
+        --accent-2-ink: #BAE6FD;
+        --danger: #F87171;
+        --danger-soft: rgba(248, 113, 113, 0.16);
+        --success: #4ADE80;
+        --success-soft: rgba(74, 222, 128, 0.16);
+        --warning: #FBBF24;
+        --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.4);
+      }
+
+      [data-theme="pro-olive"] {
+        --bg: #F3F6EE;
+        --surface: #FFFFFF;
+        --surface-2: #E6ECD9;
+        --surface-hover: #D8E2C6;
+        --text: #1B2412;
+        --text-2: #425231;
+        --muted: #6C7D5B;
+        --border: #D2DEC1;
+        --border-strong: #B6C79F;
+        --accent: #4D7C0F;
+        --accent-hover: #3F6212;
+        --accent-ink: #FFFFFF;
+        --accent-soft: #ECFCCB;
+        --accent-2: #DC4335;
+        --accent-2-soft: #FDECE9;
+        --accent-2-ink: #9E261B;
+        --danger: #DC2626;
+        --danger-soft: #FEE2E2;
+        --success: #16A34A;
+        --success-soft: #DCFCE7;
+        --warning: #C27803;
+      }
+
+      [data-theme="pro-cobalt"] {
+        --bg: #0F172A;
+        --surface: #1E293B;
+        --surface-2: #273549;
+        --surface-hover: #334155;
+        --text: #F8FAFC;
+        --text-2: #CBD5E1;
+        --muted: #94A3B8;
+        --border: #334155;
+        --border-strong: #475569;
+        --accent: #38BDF8;
+        --accent-hover: #0EA5E9;
+        --accent-ink: #0F172A;
+        --accent-soft: rgba(56, 189, 248, 0.18);
+        --accent-2: #A3E635;
+        --accent-2-soft: rgba(163, 230, 53, 0.16);
+        --accent-2-ink: #D9F99D;
+        --danger: #F87171;
+        --danger-soft: rgba(248, 113, 113, 0.16);
+        --success: #4ADE80;
+        --success-soft: rgba(74, 222, 128, 0.16);
+        --warning: #FBBF24;
+        --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.4);
+      }
+
+      /* Reset & Base */
+      *, *::before, *::after { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background-color: var(--bg);
+        color: var(--text);
+        font-family: var(--font-body);
+        font-size: 15px;
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+        transition: background-color 180ms var(--ease), color 180ms var(--ease);
+      }
+      h1, h2, h3, h4 {
+        font-family: var(--font-display);
+        margin: 0;
+        color: var(--text);
+        letter-spacing: -0.02em;
+      }
+      p { margin: 0; }
+      button, input, select, textarea { font-family: inherit; color: inherit; }
+      button { cursor: pointer; }
+      a { color: var(--accent); }
+      :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .tabular, .mono { font-variant-numeric: tabular-nums; }
+      .mono { font-family: var(--font-mono); }
+
+      /* Top Navigation Bar (3 Zones) */
+      .topbar {
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        position: sticky;
+        top: 0;
+        z-index: 40;
+      }
+      .topbar-inner {
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 12px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+      }
+      .brand-wordmark {
+        font-weight: 800;
+        font-size: 1.22rem;
+        color: var(--text);
+        text-decoration: none;
+        white-space: nowrap;
+        flex-shrink: 0;
+        letter-spacing: -0.03em;
+      }
+      .topbar-nav {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .topbar-nav::-webkit-scrollbar { display: none; }
+      .nav-link {
+        background: transparent;
+        border: none;
+        border-bottom: 2px solid transparent;
+        padding: 6px 2px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--text-2);
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: color 140ms var(--ease), border-color 140ms var(--ease);
+      }
+      .nav-link:hover, .nav-link.is-active { color: var(--text); }
+      .nav-link.is-active { border-bottom-color: var(--accent); }
+      .topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      /* Buttons */
+      .btn-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 9px 17px;
+        min-height: 38px;
+        border-radius: var(--radius-pill);
+        font-size: 0.85rem;
+        font-weight: 600;
+        border: 1px solid transparent;
+        text-decoration: none;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: background-color 140ms var(--ease), border-color 140ms var(--ease), transform 120ms var(--ease);
+      }
+      .btn-pill:active { transform: scale(0.98); }
+      .btn-sm { min-height: 33px; padding: 6px 13px; font-size: 0.79rem; }
+      .btn-primary { background: var(--accent); color: var(--accent-ink); }
+      .btn-primary:hover { background: var(--accent-hover); }
+      .btn-lime { background: var(--accent-2-soft); color: var(--accent-2-ink); border-color: var(--border); }
+      .btn-lime:hover { background: var(--accent-2); color: #FFFFFF; }
+      .btn-secondary { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+      .btn-secondary:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+      .btn-ghost { background: transparent; color: var(--text-2); border-color: var(--border); }
+      .btn-ghost:hover { background: var(--surface-2); color: var(--text); }
+
+      /* Layout Container */
+      .studio-shell {
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 20px 24px 42px;
+      }
+      .view-panel { display: none; }
+      .view-panel.is-active { display: block; }
+
+      /* Theme Bar + Hero Strip */
+      .theme-strip {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-card);
+        padding: 12px 18px;
+        margin-bottom: 16px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        box-shadow: var(--shadow-card);
+      }
+      .theme-pills-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+      }
+      .theme-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border-radius: var(--radius-pill);
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        color: var(--text-2);
+        font-size: 0.78rem;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .theme-chip:hover { background: var(--surface-hover); color: var(--text); }
+      .theme-chip.is-active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+      .swatch-dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--border-strong); display: inline-block; }
+
+      .hero-strip {
+        display: grid;
+        grid-template-columns: minmax(0, 1.45fr) minmax(300px, 0.9fr);
+        gap: 18px;
+        margin-bottom: 18px;
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-card);
+        box-shadow: var(--shadow-card);
+      }
+      .hero-intro-card {
+        padding: 20px 22px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 14px;
+      }
+      .hero-title { font-size: clamp(1.35rem, 2.3vw, 1.85rem); font-weight: 800; line-height: 1.15; }
+      .hero-subtitle { margin-top: 5px; font-size: 0.91rem; color: var(--text-2); }
+      .modes-pills { display: flex; flex-wrap: wrap; gap: 7px; }
+      .mode-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 14px;
+        min-height: 38px;
+        border-radius: var(--radius-pill);
+        border: 1px solid var(--border);
+        background: var(--surface-2);
+        color: var(--text-2);
+        font-size: 0.82rem;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .mode-btn:hover { background: var(--surface-hover); color: var(--text); }
+      .mode-btn.is-active { background: var(--accent-2-soft); color: var(--accent-2-ink); border-color: var(--accent-2); }
+
+      /* Mascot Card */
+      .mascot-card {
+        padding: 18px 20px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .mascot-avatar-wrap {
+        width: 80px;
+        height: 80px;
+        border-radius: 18px;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+      .mascot-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+      .mascot-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.78rem; color: var(--muted); }
+      .mascot-name { font-weight: 800; font-size: 1.02rem; color: var(--text); }
+      .mascot-tip { font-size: 0.85rem; color: var(--text-2); line-height: 1.45; }
+
+      /* Workspace 2-Column Split */
+      .workspace-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.95fr);
+        gap: 20px;
+        align-items: start;
+      }
+      .panel-card { overflow: hidden; }
+      .panel-section { padding: 20px 22px; border-bottom: 1px solid var(--border); }
+      .panel-section:last-child { border-bottom: none; }
+      .section-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      .section-title { font-size: 1.05rem; font-weight: 700; }
+      .section-meta { font-size: 0.8rem; color: var(--muted); }
+
+      /* Inputs & Forms */
+      .form-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .form-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+      .field { display: flex; flex-direction: column; gap: 5px; }
+      .field.full { grid-column: 1 / -1; }
+      .field label { font-size: 0.8rem; font-weight: 600; color: var(--text-2); }
+      .input, .select, .textarea {
+        width: 100%;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 9px 11px;
+        font-size: 0.89rem;
+        color: var(--text);
+        transition: border-color 140ms var(--ease), background-color 140ms var(--ease);
+      }
+      .input::placeholder, .textarea::placeholder { color: var(--muted); }
+      .input:focus, .select:focus, .textarea:focus {
+        outline: none;
+        border-color: var(--accent);
+        background: var(--surface);
+      }
+      .textarea { resize: vertical; min-height: 70px; }
+
+      .peg-row { display: flex; gap: 8px; }
+      .peg-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+      .peg-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 6px 10px;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        font-size: 0.82rem;
+      }
+      .peg-item a { color: var(--accent); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .peg-item a:hover { text-decoration: underline; }
+
+      .deliverables-list { display: flex; flex-direction: column; gap: 8px; }
+      .deliverable-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1.5fr) 74px minmax(0, 1.1fr) auto;
+        gap: 8px;
+        align-items: center;
+      }
+      .remove-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border);
+        background: var(--surface-2);
+        color: var(--muted);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .remove-btn:hover { color: var(--danger); background: var(--danger-soft); border-color: var(--danger); }
+
+      .toggle-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 11px 14px;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        margin-top: 12px;
+      }
+      .switch-btn {
+        position: relative;
+        width: 44px;
+        height: 24px;
+        border-radius: 999px;
+        border: 1px solid var(--border-strong);
+        background: var(--surface);
+        padding: 0;
+        flex-shrink: 0;
+      }
+      .switch-btn::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: var(--muted);
+        transition: transform 150ms var(--ease);
+      }
+      .switch-btn[aria-checked="true"] { background: var(--accent); border-color: var(--accent); }
+      .switch-btn[aria-checked="true"]::after { transform: translateX(20px); background: var(--accent-ink); }
+
+      .finance-strip {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 14px;
+        padding-top: 14px;
+        border-top: 1px solid var(--border);
+      }
+      .stat-label { font-size: 0.75rem; color: var(--muted); display: block; }
+      .stat-val { font-family: var(--font-mono); font-size: 1.02rem; font-weight: 700; color: var(--text); }
+      .stat-val.is-lime { color: var(--accent-2-ink); }
+      .stat-val.is-accent { color: var(--accent); }
+
+      .risk-meter-wrap { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; }
+      .risk-track { height: 7px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+      .risk-fill { height: 100%; border-radius: 999px; transform-origin: left center; transition: transform 200ms var(--ease), background-color 200ms var(--ease); }
+
+      .scope-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+      .scope-col-head {
+        display: flex;
+        justify-content: space-between;
+        padding-bottom: 7px;
+        margin-bottom: 9px;
+        border-bottom: 1px solid var(--border);
+        font-size: 0.86rem;
+        font-weight: 700;
+      }
+      .scope-col-head.is-in { color: var(--success); }
+      .scope-col-head.is-out { color: var(--danger); }
+      .checklist { display: flex; flex-direction: column; gap: 6px; }
+      .check-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; font-size: 0.84rem; color: var(--text); }
+      .check-item label { display: flex; align-items: flex-start; gap: 7px; cursor: pointer; flex: 1; }
+      .check-item input[type="checkbox"] { margin-top: 3px; accent-color: var(--accent-2); width: 15px; height: 15px; flex-shrink: 0; }
+      .scope-add-row { display: flex; gap: 6px; margin-top: 9px; }
+
+      .active-clause-row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 9px 11px;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        font-size: 0.83rem;
+        margin-top: 8px;
+      }
+
+      /* Right Column: Live Multi-Format Preview */
+      .preview-sticky { position: sticky; top: 72px; }
+      .preview-tabs {
+        display: flex;
+        gap: 4px;
+        padding: 4px;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        overflow-x: auto;
+      }
+      .preview-tab {
+        flex: 1;
+        padding: 8px 10px;
+        border: none;
+        border-radius: var(--radius-sm);
+        background: transparent;
+        color: var(--text-2);
+        font-size: 0.8rem;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .preview-tab.is-active { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); }
+      .preview-meta-bar {
+        display: flex;
+        justify-content: space-between;
+        padding: 9px 22px;
+        background: var(--surface-2);
+        border-bottom: 1px solid var(--border);
+        font-size: 0.77rem;
+        color: var(--muted);
+      }
+      .preview-viewport { padding: 20px 22px; max-height: 600px; overflow-y: auto; }
+      .brief-doc { display: flex; flex-direction: column; gap: 16px; }
+      .brief-doc-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--border);
+      }
+      .brief-doc-section { padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+      .brief-doc-section:last-child { border-bottom: none; padding-bottom: 0; }
+      .brief-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+      .brief-table th, .brief-table td { padding: 6px 4px; border-bottom: 1px solid var(--border); text-align: left; }
+      .brief-table th:last-child, .brief-table td:last-child { text-align: right; font-family: var(--font-mono); }
+      .brief-table th { color: var(--muted); font-size: 0.76rem; }
+      .code-output {
+        width: 100%;
+        min-height: 410px;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 13px;
+        font-family: var(--font-mono);
+        font-size: 0.79rem;
+        line-height: 1.55;
+        color: var(--text);
+        white-space: pre-wrap;
+        resize: vertical;
+      }
+      .export-bar {
+        padding: 14px 22px;
+        border-top: 1px solid var(--border);
+        background: var(--surface);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        justify-content: space-between;
+      }
+      .export-group { display: flex; flex-wrap: wrap; gap: 6px; }
+
+      /* Libraries, Power Tools & Business Vault Views */
+      .library-header {
+        padding: 20px 22px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+      }
+      .library-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 12px 22px;
+        background: var(--surface-2);
+        border-bottom: 1px solid var(--border);
+      }
+      .library-controls {
+        padding: 14px 22px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .search-box { min-width: 240px; flex: 1; max-width: 380px; }
+      .cards-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; padding: 20px 22px; }
+      .lib-item-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 15px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .lib-item-card.is-selected { border-color: var(--accent-2); background: var(--accent-2-soft); }
+      .lib-item-card.is-locked { background: var(--surface-2); }
+      .lib-item-meta { font-size: 0.75rem; color: var(--muted); font-weight: 600; }
+      .lib-item-title { font-size: 0.96rem; font-weight: 700; color: var(--text); }
+      .lib-item-desc { font-size: 0.83rem; color: var(--text-2); line-height: 1.46; }
+      .lib-item-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding-top: 8px;
+        border-top: 1px solid var(--border);
+      }
+      .lock-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--accent);
+      }
+
+      /* Power Tools Split Workbench */
+      .tools-workbench { display: grid; grid-template-columns: 330px minmax(0, 1fr); min-height: 580px; }
+      .tools-sidebar {
+        border-right: 1px solid var(--border);
+        max-height: 680px;
+        overflow-y: auto;
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .tool-nav-btn {
+        width: 100%;
+        text-align: left;
+        padding: 9px 11px;
+        border-radius: var(--radius-sm);
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--text);
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .tool-nav-btn:hover { background: var(--surface-2); }
+      .tool-nav-btn.is-active { background: var(--accent-2-soft); border-color: var(--accent-2); color: var(--accent-2-ink); }
+      .tool-stage { padding: 22px 24px; display: flex; flex-direction: column; gap: 16px; }
+      .tool-output-box {
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 15px;
+        font-family: var(--font-mono);
+        font-size: 0.81rem;
+        line-height: 1.55;
+        color: var(--text);
+        white-space: pre-wrap;
+      }
+
+      /* Pets Grid */
+      .pets-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; padding: 20px 22px; }
+      .pet-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 7px;
+      }
+      .pet-card:hover { border-color: var(--border-strong); }
+      .pet-card.is-active { border-color: var(--accent); background: var(--accent-soft); }
+
+      /* Pricing & Unlock Modal */
+      .pro-tiers-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .pro-tier-card {
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 15px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 9px;
+      }
+      .pro-tier-price { font-family: var(--font-mono); font-size: 1.3rem; font-weight: 800; color: var(--text); }
+      .unlock-box {
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      /* Modal & Toast */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.56);
+        z-index: 80;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+      .modal-backdrop.is-open { display: flex; }
+      .modal-card {
+        width: 100%;
+        max-width: 720px;
+        max-height: 90vh;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-card);
+        box-shadow: var(--shadow-modal);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .modal-head { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+      .modal-body { padding: 18px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+      .modal-foot { padding: 13px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+      .toast {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        z-index: 100;
+        background: var(--text);
+        color: var(--bg);
+        padding: 10px 17px;
+        border-radius: var(--radius-pill);
+        font-size: 0.85rem;
+        font-weight: 600;
+        opacity: 0;
+        transform: translateY(8px);
+        pointer-events: none;
+        transition: opacity 160ms var(--ease), transform 160ms var(--ease);
+      }
+      .toast.is-visible { opacity: 1; transform: translateY(0); }
+
+      /* Bottom Promo Bar */
+      .promo-bar { max-width: 1440px; margin: 0 auto 24px; padding: 0 24px; }
+      .promo-inner {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-card);
+        padding: 13px 18px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      /* Responsive */
+      @media (max-width: 1060px) {
+        .hero-strip, .workspace-grid, .tools-workbench { grid-template-columns: 1fr; }
+        .preview-sticky { position: static; }
+        .cards-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .tools-sidebar { border-right: none; border-bottom: 1px solid var(--border); max-height: 230px; }
+      }
+      @media (max-width: 680px) {
+        .topbar-inner { padding: 10px 14px; gap: 10px; }
+        .studio-shell { padding: 14px 14px 32px; }
+        .form-grid-2, .form-grid-3, .scope-columns, .finance-strip, .cards-grid-3, .pro-tiers-grid { grid-template-columns: 1fr; }
+        .deliverable-row { grid-template-columns: 1fr 72px auto; }
+        .deliverable-row .deliv-spec { grid-column: 1 / -1; }
+      }
+      @media print {
+        .topbar, .theme-strip, .hero-strip, .left-panel, .preview-tabs, .preview-meta-bar, .export-bar, .promo-bar, .modal-backdrop, .toast { display: none !important; }
+        .studio-shell, .workspace-grid, .right-panel, .preview-sticky, .card, .preview-viewport {
+          display: block !important; position: static !important; max-height: none !important; overflow: visible !important; border: none !important; box-shadow: none !important; padding: 0 !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Top Navigation Bar -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a href="#top" class="brand-wordmark" id="brandHomeLink">HandleVault</a>
+        <nav class="topbar-nav" aria-label="Studio Sections">
+          <button type="button" class="nav-link is-active" data-nav="studio">Brief Studio</button>
+          <button type="button" class="nav-link" data-nav="libraries">33× Libraries</button>
+          <button type="button" class="nav-link" data-nav="tools">33 Power Tools</button>
+          <button type="button" class="nav-link" data-nav="vault">Business Vault</button>
+          <button type="button" class="nav-link" data-nav="support">Themes &amp; Pro</button>
+        </nav>
+        <div class="topbar-actions">
+          <button type="button" class="btn-pill btn-secondary btn-sm" id="themeToggleBtn" title="Quick Light/Dark Toggle">
+            <span id="themeIconLabel">Dark Mode</span>
+          </button>
+          <button type="button" class="btn-pill btn-primary btn-sm" id="topCopyBtn">Copy Brief</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="studio-shell" id="top">
+      <!-- VIEW 1: BRIEF STUDIO -->
+      <section id="view-studio" class="view-panel is-active">
+        <!-- Global Free + Pro Theme Bar -->
+        <div class="theme-strip" aria-label="Global Studio Themes">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <strong style="font-size:0.84rem;">Page Theme:</strong>
+            <div class="theme-pills-row" id="studioThemeStrip"></div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span class="section-meta" id="planBadgeTop">Free Core Plan</span>
+            <button type="button" class="btn-pill btn-lime btn-sm" id="topUnlockTriggerBtn">Pro &amp; Ko-fi ($4 / ₱229+)</button>
+          </div>
+        </div>
+
+        <!-- 5 Free Core Brief Modes + Mascot Receptionist -->
+        <div class="hero-strip">
+          <div class="card hero-intro-card">
+            <div>
+              <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+                <span class="section-meta" id="liveModeLabel">Short-Form Video &amp; Reel Editing Brief</span>
+                <span class="section-meta">5 Free Core Brief Modes · 100% Client-Side</span>
+              </div>
+              <h1 class="hero-title" style="margin-top:4px;">5-in-1 Client Intake &amp; Scope Brief Studio</h1>
+              <p class="hero-subtitle">Pick a brief mode, lock deliverables &amp; out-of-scope guardrails, and export Notion Markdown or DM copy in one click.</p>
+            </div>
+            <div class="modes-pills" id="modesPillsContainer" role="tablist" aria-label="5 Core Brief Modes"></div>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding-top:10px; border-top:1px solid var(--border);">
+              <label style="display:inline-flex; align-items:center; gap:7px; font-size:0.82rem; color:var(--text-2); cursor:pointer;">
+                <input type="checkbox" id="preserveEditsCheck" checked />
+                <span>Keep client &amp; contact edits when switching modes</span>
+              </label>
+              <div style="display:flex; gap:7px; flex-wrap:wrap;">
+                <button type="button" class="btn-pill btn-secondary btn-sm" id="openDraftsBtn">Draft Vault (5)</button>
+                <button type="button" class="btn-pill btn-ghost btn-sm" id="openResetBtn">Reset Draft</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Desk Receptionist Mascot Card -->
+          <div class="card mascot-card">
+            <div class="mascot-avatar-wrap" id="mascotAvatarWrap"></div>
+            <div class="mascot-body">
+              <div class="mascot-meta">
+                <span class="mascot-name" id="mascotName">Mochi</span>
+                <span>·</span>
+                <span id="mascotRole">Front-Desk Lead</span>
+                <span class="mono" id="mascotIndex">#01/33</span>
+              </div>
+              <p class="mascot-tip" id="mascotTip">Welcome to the front desk! Lock in your 50% deposit and out-of-scope list before sending any draft.</p>
+              <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:2px;">
+                <button type="button" class="btn-pill btn-secondary btn-sm" id="openPetsBtn">Switch Pet (33)</button>
+                <button type="button" class="btn-pill btn-ghost btn-sm" id="openFeaturesBtn">33 Features</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2-Column Interactive Workspace -->
+        <div class="workspace-grid">
+          <!-- LEFT COLUMN: GUIDED INTAKE & SCOPE BUILDER -->
+          <div class="left-panel card panel-card">
+            <!-- Section 1: Client & Project Basics -->
+            <div class="panel-section">
+              <div class="section-head">
+                <h2 class="section-title">1. Client &amp; Project Basics</h2>
+                <span class="section-meta">Auto-saved locally</span>
+              </div>
+              <div class="form-grid-2">
+                <div class="field">
+                  <label for="clientNameInput">Client Name</label>
+                  <input id="clientNameInput" class="input" type="text" placeholder="e.g., Camille Santos" />
+                </div>
+                <div class="field">
+                  <label for="brandHandleInput">Brand / Handle</label>
+                  <input id="brandHandleInput" class="input" type="text" placeholder="e.g., @solaceatelier" />
+                </div>
+                <div class="field full">
+                  <label for="projectTitleInput">Project Title</label>
+                  <input id="projectTitleInput" class="input" type="text" placeholder="Project scope title" />
+                </div>
+                <div class="field full">
+                  <label for="primaryGoalInput">Primary Goal</label>
+                  <textarea id="primaryGoalInput" class="textarea" rows="2" placeholder="What measurable result should this deliver?"></textarea>
+                </div>
+                <div class="field full">
+                  <label for="targetAudienceInput">Target Audience</label>
+                  <input id="targetAudienceInput" class="input" type="text" placeholder="Who is this built for?" />
+                </div>
+                <div class="field full">
+                  <label for="pegInput">Reference / Peg Links</label>
+                  <div class="peg-row">
+                    <input id="pegInput" class="input" type="url" placeholder="https://tiktok.com/... or Behance link" />
+                    <button type="button" class="btn-pill btn-secondary btn-sm" id="addPegBtn">Add Peg</button>
+                  </div>
+                  <div id="pegList" class="peg-list"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 2: Deliverables & Timeline -->
+            <div class="panel-section" id="deliverables-section">
+              <div class="section-head">
+                <h2 class="section-title">2. Deliverables &amp; Timeline</h2>
+                <button type="button" class="btn-pill btn-lime btn-sm" id="addDeliverableBtn">+ Add Deliverable</button>
+              </div>
+              <div id="deliverablesList" class="deliverables-list"></div>
+              <div class="form-grid-2" style="margin-top:14px;">
+                <div class="field">
+                  <label for="kickoffDateInput">Target Kickoff Date</label>
+                  <input id="kickoffDateInput" class="input" type="date" />
+                </div>
+                <div class="field" id="deadline-input">
+                  <label for="deadlineDateInput">Final Deadline</label>
+                  <input id="deadlineDateInput" class="input" type="date" />
+                </div>
+              </div>
+              <div class="toggle-row">
+                <div>
+                  <strong style="font-size:0.86rem;">Rush Turnaround Mode</strong>
+                  <div id="countdownSummary" class="section-meta">Set a final deadline to compute turnaround days.</div>
+                </div>
+                <button type="button" id="rushToggleBtn" class="switch-btn" role="switch" aria-checked="false" aria-label="Toggle Rush Turnaround"></button>
+              </div>
+            </div>
+
+            <!-- Section 3: Pricing, Deposit & Revision Guardrails -->
+            <div class="panel-section" id="pricing-section">
+              <div class="section-head">
+                <h2 class="section-title">3. Pricing, Deposit &amp; Revisions</h2>
+                <div style="display:flex; gap:6px; align-items:center;">
+                  <button type="button" class="btn-pill btn-ghost btn-sm" id="quickPhpBtn">₱ PHP</button>
+                  <button type="button" class="btn-pill btn-ghost btn-sm" id="quickUsdBtn">$ USD</button>
+                </div>
+              </div>
+              <div class="form-grid-3">
+                <div class="field" id="currency-select">
+                  <label for="currencySelect">Currency</label>
+                  <select id="currencySelect" class="select"></select>
+                </div>
+                <div class="field">
+                  <label for="totalPriceInput">Base Price</label>
+                  <input id="totalPriceInput" class="input tabular" type="number" min="0" step="100" />
+                </div>
+                <div class="field">
+                  <label for="depositPctInput">Deposit (%)</label>
+                  <input id="depositPctInput" class="input tabular" type="number" min="0" max="100" />
+                </div>
+                <div class="field" id="revisions-input">
+                  <label for="revisionsInput">Included Revisions</label>
+                  <input id="revisionsInput" class="input tabular" type="number" min="0" max="20" />
+                </div>
+                <div class="field">
+                  <label for="extraRevisionRateInput">Extra Revision Rate</label>
+                  <input id="extraRevisionRateInput" class="input tabular" type="number" min="0" step="50" />
+                </div>
+                <div class="field">
+                  <label for="rushPctInput">Rush Fee (%)</label>
+                  <input id="rushPctInput" class="input tabular" type="number" min="0" max="200" />
+                </div>
+                <div class="field" id="fee-buffer-input">
+                  <label for="feeBufferInput">Fee / Tax Buffer (%)</label>
+                  <input id="feeBufferInput" class="input tabular" type="number" min="0" max="50" step="0.5" />
+                </div>
+                <div class="field" style="grid-column:span 2;">
+                  <label for="paymentMethodInput">Payment Channels</label>
+                  <input id="paymentMethodInput" class="input" type="text" placeholder="Bank Transfer / GCash / Wise / PayPal" />
+                </div>
+              </div>
+
+              <div class="finance-strip">
+                <div>
+                  <span class="stat-label">Final Total</span>
+                  <span id="statFinalTotal" class="stat-val">₱12,000</span>
+                </div>
+                <div>
+                  <span class="stat-label">Deposit Due Now</span>
+                  <span id="statDepositDue" class="stat-val is-lime">₱6,000</span>
+                </div>
+                <div>
+                  <span class="stat-label">Balance on Delivery</span>
+                  <span id="statBalanceDue" class="stat-val">₱6,000</span>
+                </div>
+                <div>
+                  <span class="stat-label">Rush &amp; Buffer</span>
+                  <span id="statExtrasAdd" class="stat-val is-accent">+₱0</span>
+                </div>
+              </div>
+
+              <div class="risk-meter-wrap" id="risk-meter">
+                <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.82rem;">
+                  <strong>Scope-Creep Risk Meter</strong>
+                  <span id="riskLabelText" class="mono">Low Risk · 10/100</span>
+                </div>
+                <div class="risk-track"><div id="riskFillBar" class="risk-fill" style="transform:scaleX(0.1); background:var(--success);"></div></div>
+                <div id="riskNotesText" class="section-meta">Strong scope guardrails active across deposit, boundaries, and clauses.</div>
+              </div>
+            </div>
+
+            <!-- Section 4: Included vs. Out-of-Scope Boundaries -->
+            <div class="panel-section" id="scope-columns">
+              <div class="section-head">
+                <h2 class="section-title">4. Included vs. Out-of-Scope Boundaries</h2>
+                <span class="section-meta">Check items to include in outputs</span>
+              </div>
+              <div class="scope-columns">
+                <div>
+                  <div class="scope-col-head is-in">
+                    <span>Included in Scope</span>
+                    <span id="includedCount" class="mono">0 active</span>
+                  </div>
+                  <div id="includedList" class="checklist"></div>
+                  <div class="scope-add-row">
+                    <input id="addIncludedInput" class="input" type="text" placeholder="Add included item..." />
+                    <button type="button" class="btn-pill btn-secondary btn-sm" id="addIncludedBtn">Add</button>
+                  </div>
+                </div>
+                <div>
+                  <div class="scope-col-head is-out">
+                    <span>Out of Scope (Extra Charge)</span>
+                    <span id="outOfScopeCount" class="mono">0 active</span>
+                  </div>
+                  <div id="outOfScopeList" class="checklist"></div>
+                  <div class="scope-add-row">
+                    <input id="addOutOfScopeInput" class="input" type="text" placeholder="Add exclusion boundary..." />
+                    <button type="button" class="btn-pill btn-secondary btn-sm" id="addOutOfScopeBtn">Add</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 5: Active Guardrail Clauses & Brief Options -->
+            <div class="panel-section">
+              <div class="section-head">
+                <h2 class="section-title">5. Active Guardrail Clauses &amp; Brief Options</h2>
+                <button type="button" class="btn-pill btn-lime btn-sm" id="browseClausesBtn">Browse 33 Clauses</button>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:14px; font-size:0.83rem; color:var(--text-2); margin-bottom:8px;">
+                <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" id="optWatermark" /> Watermark draft notice</label>
+                <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" id="optHandoff" /> Handoff checklist</label>
+                <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" id="optSignOff" /> Client sign-off block</label>
+                <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" id="optWeekends" /> Business days only</label>
+              </div>
+              <div id="activeClausesList"></div>
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN: MULTI-FORMAT LIVE PREVIEW & 1-CLICK EXPORT -->
+          <div class="right-panel preview-sticky card panel-card">
+            <div class="panel-section" style="padding:14px 18px;">
+              <div class="preview-tabs" role="tablist" aria-label="Live Brief Output Formats">
+                <button type="button" class="preview-tab is-active" data-preview-tab="card" role="tab" aria-selected="true">Clean Brief</button>
+                <button type="button" class="preview-tab" data-preview-tab="notion" role="tab" aria-selected="false">Notion MD</button>
+                <button type="button" class="preview-tab" data-preview-tab="dm" role="tab" aria-selected="false">Short DM</button>
+                <button type="button" class="preview-tab" data-preview-tab="intake" role="tab" aria-selected="false">Intake Qs</button>
+              </div>
+            </div>
+
+            <div class="preview-meta-bar">
+              <span id="previewCountsMeta" class="mono">0 words · 0 chars</span>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <button type="button" id="compactDmToggleBtn" class="btn-pill btn-ghost btn-sm" style="min-height:26px; padding:2px 10px; font-size:0.74rem; display:none;">Ultra-Compact DM: OFF</button>
+                <button type="button" id="addQuestionsBtn" class="btn-pill btn-ghost btn-sm" style="min-height:26px; padding:2px 10px; font-size:0.74rem; display:none;">+ Browse 33 Qs</button>
+                <span id="previewSavedMeta">Saved locally</span>
+              </div>
+            </div>
+
+            <div id="previewViewport" class="preview-viewport"></div>
+
+            <div class="export-bar">
+              <div class="export-group">
+                <button type="button" class="btn-pill btn-primary btn-sm" id="copyActiveBtn">Copy Output</button>
+                <button type="button" class="btn-pill btn-secondary btn-sm" id="downloadMdBtn">Download .md</button>
+                <button type="button" class="btn-pill btn-secondary btn-sm" id="downloadTxtBtn">Download .txt</button>
+              </div>
+              <div class="export-group">
+                <button type="button" class="btn-pill btn-ghost btn-sm" id="exportJsonBtn">Export JSON</button>
+                <button type="button" class="btn-pill btn-ghost btn-sm" id="importJsonBtn">Import JSON</button>
+                <button type="button" class="btn-pill btn-ghost btn-sm" id="copyShareLinkBtn">Share Link</button>
+                <button type="button" class="btn-pill btn-ghost btn-sm" id="printBriefBtn">Print / PDF</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: 33x LIBRARIES EXPLORER -->
+      <section id="view-libraries" class="view-panel card panel-card">
+        <div class="library-header">
+          <div>
+            <h2 class="section-title" style="font-size:1.3rem;">Complete 33× Studio Libraries</h2>
+            <p class="section-meta">All 33 Studio Features, 33 Guardrail Clauses, 33 Niche Intake Questions, and 33 Desk Pets — ready to click and insert.</p>
+          </div>
+        </div>
+        <div class="library-tabs" role="tablist">
+          <button type="button" class="mode-btn is-active" data-lib-tab="features">33 Studio Features</button>
+          <button type="button" class="mode-btn" data-lib-tab="clauses">33 Scope Clauses</button>
+          <button type="button" class="mode-btn" data-lib-tab="questions">33 Intake Questions</button>
+          <button type="button" class="mode-btn" data-lib-tab="pets">33 Desk Pets</button>
+        </div>
+        <div class="library-controls">
+          <div id="libFilterGroup" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+          <input id="libSearchInput" class="input search-box" type="search" placeholder="Search 33 items..." />
+        </div>
+        <div id="libContentContainer"></div>
+      </section>
+
+      <!-- VIEW 3: 33 POWER TOOLS WORKBENCH -->
+      <section id="view-tools" class="view-panel card panel-card">
+        <div class="library-header">
+          <div>
+            <h2 class="section-title" style="font-size:1.3rem;">33 Interactive Brief Power Tools</h2>
+            <p class="section-meta">Live calculators, red-flag scanners, change orders, and client scripts connected directly to your active brief.</p>
+          </div>
+          <input id="toolSearchInput" class="input search-box" type="search" placeholder="Filter 33 tools..." />
+        </div>
+        <div class="tools-workbench">
+          <aside id="toolsSidebar" class="tools-sidebar" aria-label="Power Tools List"></aside>
+          <div id="toolStage" class="tool-stage"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: BUSINESS & PARTNERSHIP VAULT (33 IDEAS) -->
+      <section id="view-vault" class="view-panel card panel-card">
+        <div class="library-header">
+          <div>
+            <h2 class="section-title" style="font-size:1.3rem;">33 Business, Monetization &amp; Partnership Ideas</h2>
+            <p class="section-meta">Starter monetization ideas stay free; commercial agency &amp; partnership playbooks unlock with Pro.</p>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span id="vaultProgressMeta" class="section-meta mono">0 bookmarked · 0 actioned</span>
+            <button type="button" id="vaultUnlockTriggerBtn" class="btn-pill btn-primary btn-sm">Unlock Pro Modules</button>
+          </div>
+        </div>
+        <div class="library-controls">
+          <div id="vaultFilterGroup" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+          <input id="vaultSearchInput" class="input search-box" type="search" placeholder="Search 33 ideas..." />
+        </div>
+        <div id="vaultGrid" class="cards-grid-3"></div>
+      </section>
+
+      <!-- VIEW 5: THEMES, PRO UNLOCK & KO-FI SUPPORT -->
+      <section id="view-support" class="view-panel">
+        <div class="workspace-grid">
+          <!-- Left: Global Theme Switcher + Pro Customizer -->
+          <div class="card panel-card">
+            <div class="panel-section">
+              <div class="section-head">
+                <h2 class="section-title">Global Studio Themes (4 Free + 4 Pro)</h2>
+                <span class="section-meta" id="proStatusReadout">Plan: Free Core</span>
+              </div>
+              <p class="section-meta" style="margin-bottom:12px;">Free themes update every surface, input, card, tab, and preview immediately via CSS variables.</p>
+              <div id="themePresetsGrid" class="pro-tiers-grid"></div>
+            </div>
+            <div class="panel-section">
+              <div class="section-head">
+                <h2 class="section-title">JSON Custom Theme Override (Pro)</h2>
+                <button type="button" class="btn-pill btn-ghost btn-sm" id="resetThemeBtn">Restore Free Default</button>
+              </div>
+              <div class="form-grid-2">
+                <div class="field">
+                  <label for="themeRedInput">Primary Accent (--accent)</label>
+                  <input id="themeRedInput" class="input" type="color" value="#DC4335" />
+                </div>
+                <div class="field">
+                  <label for="themeLimeInput">Secondary Accent (--accent-2)</label>
+                  <input id="themeLimeInput" class="input" type="color" value="#6E9E14" />
+                </div>
+                <div class="field">
+                  <label for="themeCanvasInput">Page Canvas (--bg)</label>
+                  <input id="themeCanvasInput" class="input" type="color" value="#FAF7F2" />
+                </div>
+                <div class="field">
+                  <label for="themeRadiusInput">Card Radius (px)</label>
+                  <input id="themeRadiusInput" class="input tabular" type="number" min="4" max="32" value="18" />
+                </div>
+                <div class="field full">
+                  <label for="themeJsonTextarea">Theme JSON</label>
+                  <textarea id="themeJsonTextarea" class="textarea mono" rows="4"></textarea>
+                </div>
+              </div>
+              <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+                <button type="button" class="btn-pill btn-primary btn-sm" id="applyThemeJsonBtn">Apply JSON Theme</button>
+                <button type="button" class="btn-pill btn-secondary btn-sm" id="copyThemeJsonBtn">Copy Theme JSON</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Starter Pricing, Ko-fi Link, Unlock Code & Promo Bar -->
+          <div class="card panel-card">
+            <div class="panel-section">
+              <div class="section-head">
+                <h2 class="section-title">HandleVault Starter Tiers &amp; Ko-fi Unlock</h2>
+                <button type="button" id="proLockToggleBtn" class="btn-pill btn-ghost btn-sm" style="display:none;">Lock Back to Free</button>
+              </div>
+              <div class="pro-tiers-grid" style="margin-bottom:14px;">
+                <div class="pro-tier-card">
+                  <div>
+                    <div class="section-meta">Personal / Creator Starter</div>
+                    <div class="pro-tier-price">$4 <span class="section-meta">/ ₱229</span></div>
+                  </div>
+                  <p class="section-meta">4 Pro theme packs, custom JSON theme studio, &amp; solo creator playbooks.</p>
+                  <a href="https://ko-fi.com/handlevaultofficial" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary btn-sm">Get Starter on Ko-fi</a>
+                </div>
+                <div class="pro-tier-card">
+                  <div>
+                    <div class="section-meta">Business / Agency Vault</div>
+                    <div class="pro-tier-price">$12 <span class="section-meta">/ ₱699</span></div>
+                  </div>
+                  <p class="section-meta">All 33 Business &amp; Partnership playbooks + agency NDA, retainer &amp; white-label tools.</p>
+                  <a href="https://ko-fi.com/handlevaultofficial" target="_blank" rel="noopener noreferrer" class="btn-pill btn-lime btn-sm">Get Business on Ko-fi</a>
+                </div>
+              </div>
+
+              <div class="unlock-box">
+                <div class="field">
+                  <label for="proUnlockCodeInput">Unlock Code (e.g., HANDLEVAULT-PRO or VAULT33)</label>
+                  <div class="peg-row">
+                    <input id="proUnlockCodeInput" class="input mono" type="text" placeholder="HANDLEVAULT-PRO" />
+                    <button type="button" id="proUnlockCodeBtn" class="btn-pill btn-primary btn-sm">Unlock Pro</button>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="proLicenseJsonInput">Or Import / Paste License JSON</label>
+                  <div class="peg-row">
+                    <input id="proLicenseJsonInput" class="input mono" type="text" placeholder='{"hv_scope_pro_unlocked": true}' />
+                    <button type="button" id="proUnlockJsonBtn" class="btn-pill btn-secondary btn-sm">Apply JSON</button>
+                  </div>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                  <input id="proLicenseFileInput" class="input" type="file" accept=".json,application/json" style="flex:1;" />
+                  <button type="button" id="exportUnlockJsonBtn" class="btn-pill btn-ghost btn-sm">Export Unlock JSON</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel-section">
+              <div class="section-head">
+                <h2 class="section-title">Bottom Support Bar Settings</h2>
+                <button type="button" class="btn-pill btn-ghost btn-sm" id="showPromoBtn">Restore Bar</button>
+              </div>
+              <div class="form-grid-2">
+                <div class="field full">
+                  <label for="promoLabelInput">Bar Headline</label>
+                  <input id="promoLabelInput" class="input" type="text" />
+                </div>
+                <div class="field">
+                  <label for="promoBtnTextInput">Button Text</label>
+                  <input id="promoBtnTextInput" class="input" type="text" />
+                </div>
+                <div class="field">
+                  <label for="promoUrlInput">Ko-fi / Creator Link</label>
+                  <input id="promoUrlInput" class="input" type="url" />
+                </div>
+              </div>
+              <button type="button" class="btn-pill btn-secondary btn-sm" id="savePromoBtn" style="margin-top:10px;">Save Support Bar</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Promo Bar -->
+    <footer class="promo-bar" id="promoBar">
+      <div class="promo-inner">
+        <span id="promoHeadlineDisplay" style="font-size:0.86rem; color:var(--text-2);">
+          HandleVault 5-in-1 Brief Studio — 100% Free Core &amp; Static on GitHub Pages
+        </span>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <button type="button" class="btn-pill btn-ghost btn-sm" id="promoThemeShortcut">Themes &amp; Pro</button>
+          <a id="promoLinkAnchor" href="https://ko-fi.com/handlevaultofficial" target="_blank" rel="noopener noreferrer" class="btn-pill btn-lime btn-sm">Support on Ko-fi</a>
+          <button type="button" class="btn-pill btn-ghost btn-sm" id="dismissPromoBtn" aria-label="Dismiss support bar">Hide</button>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Shared Studio Modal -->
+    <div id="studioModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3 id="modalTitle" style="font-size:1.05rem;">Modal</h3>
+          <button type="button" class="remove-btn" id="closeModalBtn" aria-label="Close modal">✕</button>
+        </div>
+        <div id="modalBody" class="modal-body"></div>
+        <div id="modalFoot" class="modal-foot"></div>
+      </div>
+    </div>
+
+    <div id="studioToast" class="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      (function () {
+        'use strict';
+
+        /* ==================================================================
+           DATA: THEMES (4 FREE + 4 PRO), CURRENCIES, 5 MODES, 33 PETS
+           ================================================================== */
+        const THEME_PRESETS = [
+          { id: 'mochi-cream', name: 'Mochi Cream & Red', mode: 'light', pro: false, swatches: ['#FAF7F2', '#FFFFFF', '#DC4335', '#6E9E14'] },
+          { id: 'mint-slate', name: 'Studio Mint & Slate', mode: 'light', pro: false, swatches: ['#F2F7F4', '#FFFFFF', '#0D9488', '#2563EB'] },
+          { id: 'sand-espresso', name: 'Warm Sand & Espresso', mode: 'light', pro: false, swatches: ['#F6EFE6', '#FFFDF9', '#B45309', '#4D7C0F'] },
+          { id: 'midnight-dark', name: 'Midnight Creator Dark', mode: 'dark', pro: false, swatches: ['#111214', '#1A1C20', '#EB5B4D', '#94CF26'] },
+          { id: 'pro-sakura', name: 'Sakura Studio', mode: 'light', pro: true, swatches: ['#FDF5F7', '#FFFFFF', '#D6336C', '#6E9E14'] },
+          { id: 'pro-obsidian', name: 'Obsidian Gold', mode: 'dark', pro: true, swatches: ['#0D0E11', '#15171C', '#EAB308', '#38BDF8'] },
+          { id: 'pro-olive', name: 'Olive Craft', mode: 'light', pro: true, swatches: ['#F3F6EE', '#FFFFFF', '#4D7C0F', '#DC4335'] },
+          { id: 'pro-cobalt', name: 'Cobalt Agency Dark', mode: 'dark', pro: true, swatches: ['#0F172A', '#1E293B', '#38BDF8', '#A3E635'] }
+        ];
+
+        const CURRENCIES = {
+          PHP: { code: 'PHP', symbol: '₱', label: 'PHP (₱)' },
+          USD: { code: 'USD', symbol: '$', label: 'USD ($)' },
+          EUR: { code: 'EUR', symbol: '€', label: 'EUR (€)' },
+          GBP: { code: 'GBP', symbol: '£', label: 'GBP (£)' },
+          AUD: { code: 'AUD', symbol: 'A$', label: 'AUD (A$)' },
+          SGD: { code: 'SGD', symbol: 'S$', label: 'SGD (S$)' },
+          CAD: { code: 'CAD', symbol: 'C$', label: 'CAD (C$)' },
+          JPY: { code: 'JPY', symbol: '¥', label: 'JPY (¥)' }
+        };
+
+        const CORE_MODES = [
+          {
+            id: 'video',
+            num: '01',
+            shortName: 'Video & Reels',
+            fullName: 'Short-Form Video & Reel Editing Brief',
+            defaults: {
+              projectTitle: 'Monthly Short-Form Reel & TikTok Editing Sprint',
+              primaryGoal: 'Produce high-retention vertical edits that hold watch time past 3 seconds and drive profile clicks.',
+              targetAudience: 'Mobile-first Gen Z & Millennial creators, founders, and impulse buyers on TikTok/IG.',
+              pegs: [
+                'https://www.tiktok.com/@reference-pacing-hook',
+                'https://www.instagram.com/reel/reference-caption-style'
+              ],
+              deliverables: [
+                { title: 'Retention-Edited Vertical Video (30–45s)', qty: 4, spec: '9:16 1080x1920 MP4, hook cut + B-roll + SFX' },
+                { title: 'Dynamic Branded Captions & Motion Callouts', qty: 4, spec: 'Burned-in subtitle layer matched to brand colors' },
+                { title: 'Custom Cover Frame / Thumbnail', qty: 4, spec: '1080x1920 PNG safe-zone centered' }
+              ],
+              totalPrice: 12000,
+              depositPct: 50,
+              revisions: 2,
+              extraRevisionRate: 1500,
+              rushPct: 30,
+              feeBufferPct: 0,
+              included: [
+                'Color correction & audio loudness normalization (-14 LUFS)',
+                'Licensed background music & whoosh/pop SFX layering',
+                '3-second visual hook pacing & jump-cut cleanup',
+                '2 rounds of consolidated timecoded revisions'
+              ],
+              outOfScope: [
+                'Raw project files (.prproj / .drp / After Effects source)',
+                'Filming, scriptwriting from scratch, or talent sourcing',
+                'Re-editing from scratch after hook/narrative approval',
+                'Paid ad campaign setup or daily account posting'
+              ],
+              questionIds: ['q1', 'q7', 'q13', 'q19', 'q24', 'q29'],
+              clauseIds: ['c1', 'c4', 'c9', 'c14']
+            }
+          },
+          {
+            id: 'design',
+            num: '02',
+            shortName: 'Brand & Design',
+            fullName: 'Graphic Design & Brand Kit Brief',
+            defaults: {
+              projectTitle: 'Core Brand Identity & Social Launch Kit',
+              primaryGoal: 'Establish a distinct, memorable visual system ready for packaging, web, and daily social posts.',
+              targetAudience: 'Design-conscious shoppers and brand partners looking for credible, cohesive aesthetics.',
+              pegs: [
+                'https://www.behance.net/reference-typography-vibe',
+                'https://www.pinterest.com/reference-color-moodboard'
+              ],
+              deliverables: [
+                { title: 'Primary Logo, Wordmark & Submark Suite', qty: 1, spec: 'SVG, EPS, transparent PNG (light & dark)' },
+                { title: 'Mini Brand Style Guide (Colors + Type Pairings)', qty: 1, spec: 'PDF spec sheet with HEX/RGB/CMYK codes' },
+                { title: 'Editable Social Media Launch Templates', qty: 6, spec: 'Canva or Figma links (1080x1350 & 1080x1920)' }
+              ],
+              totalPrice: 18000,
+              depositPct: 50,
+              revisions: 2,
+              extraRevisionRate: 2200,
+              rushPct: 35,
+              feeBufferPct: 0,
+              included: [
+                '2 initial creative direction concepts before final polish',
+                'Vector export package for print and digital use',
+                'Mockup preview sheet showing logo in real context',
+                'Font licensing links for client-purchased typefaces'
+              ],
+              outOfScope: [
+                'Commercial font license fees or paid stock photography',
+                'Physical printing, merchandise production, or 3D packaging renders',
+                'Unlimited new logo concepts once direction is selected',
+                'Website coding or social media copywriting'
+              ],
+              questionIds: ['q2', 'q8', 'q14', 'q20', 'q25', 'q30'],
+              clauseIds: ['c1', 'c5', 'c10', 'c16']
+            }
+          },
+          {
+            id: 'social',
+            num: '03',
+            shortName: 'Social & VA',
+            fullName: 'Social Media & VA Retainer Brief',
+            defaults: {
+              projectTitle: 'Monthly Social Media Management & Creative VA Retainer',
+              primaryGoal: 'Keep brand channels active 4x/week with consistent messaging, fast inbox triage, and clear monthly insights.',
+              targetAudience: 'Warm community followers, inbound DM leads, and recurring newsletter/social subscribers.',
+              pegs: [
+                'https://www.instagram.com/reference-grid-cadence',
+                'https://notion.so/reference-content-calendar'
+              ],
+              deliverables: [
+                { title: 'Monthly Content Calendar & Caption Copywriting', qty: 12, spec: 'Scheduled IG/TikTok/FB posts + hashtag sets' },
+                { title: 'Carousel & Story Asset Design', qty: 8, spec: 'Canva/Figma branded graphics + interactive polls' },
+                { title: 'Community Inbox & Comment Triage', qty: 20, spec: 'Hours/month Mon–Fri response window' },
+                { title: 'End-of-Month Performance Summary', qty: 1, spec: '1-page PDF/Notion metrics + next-month focus' }
+              ],
+              totalPrice: 22000,
+              depositPct: 100,
+              revisions: 2,
+              extraRevisionRate: 1200,
+              rushPct: 25,
+              feeBufferPct: 0,
+              included: [
+                'Weekly batch approval queue sent every Thursday',
+                'Scheduled publishing via Meta Business Suite / Buffer',
+                'Bio link hygiene & pinned post optimization',
+                '1 monthly 30-minute alignment check-in call'
+              ],
+              outOfScope: [
+                '24/7 weekend or holiday live customer support',
+                'Paid Meta/TikTok ad spend budget & media buying',
+                'On-site photography/videography shoots',
+                'Handling refund disputes or financial transactions'
+              ],
+              questionIds: ['q3', 'q9', 'q15', 'q21', 'q26', 'q31'],
+              clauseIds: ['c2', 'c7', 'c12', 'c19']
+            }
+          },
+          {
+            id: 'web',
+            num: '04',
+            shortName: 'Web & Landing',
+            fullName: 'Web / Landing Page Build Brief',
+            defaults: {
+              projectTitle: 'Conversion-Focused Landing Page Design & Build',
+              primaryGoal: 'Turn social and search traffic into booked discovery calls or checkout clicks with <2s mobile load time.',
+              targetAudience: 'High-intent mobile and desktop visitors evaluating the offer for the first time.',
+              pegs: [
+                'https://linear.app/reference-clean-layout',
+                'https://stripe.com/reference-section-rhythm'
+              ],
+              deliverables: [
+                { title: 'Responsive Custom Landing Page (Up to 5 Sections)', qty: 1, spec: 'Desktop + Tablet + Mobile breakpoints' },
+                { title: 'Lead Capture Form & Thank-You Routing', qty: 1, spec: 'Connected to email/sheet or booking embed' },
+                { title: 'Basic On-Page SEO & OpenGraph Meta Setup', qty: 1, spec: 'Titles, descriptions, favicon, social preview card' }
+              ],
+              totalPrice: 28000,
+              depositPct: 50,
+              revisions: 2,
+              extraRevisionRate: 3000,
+              rushPct: 35,
+              feeBufferPct: 0,
+              included: [
+                'Mobile-first responsive QA across Chrome, Safari, and iOS',
+                'Image compression & Core Web Vitals speed pass',
+                '14-day post-launch bug fix window on agreed scope',
+                '30-minute walkthrough video for editing text/images'
+              ],
+              outOfScope: [
+                'Domain registration, hosting fees, or paid SaaS subscriptions',
+                'Custom backend APIs, user auth, or multi-vendor e-commerce',
+                'Full brand copywriting (client provides core offer copy)',
+                'Ongoing monthly security or feature maintenance'
+              ],
+              questionIds: ['q4', 'q10', 'q16', 'q22', 'q27', 'q32'],
+              clauseIds: ['c1', 'c6', 'c11', 'c18']
+            }
+          },
+          {
+            id: 'custom',
+            num: '05',
+            shortName: 'Custom Brief',
+            fullName: 'Universal Custom Freelance Brief',
+            defaults: {
+              projectTitle: 'Custom Freelance Project Scope & Delivery Plan',
+              primaryGoal: 'Deliver a clear, agreed-upon outcome on schedule with zero ambiguity on deliverables or ownership.',
+              targetAudience: 'Primary stakeholders and end customers defined during project kickoff.',
+              pegs: ['https://example.com/client-reference-brief'],
+              deliverables: [
+                { title: 'Discovery & Architecture / Outline Sign-Off', qty: 1, spec: 'Milestone 1 alignment summary' },
+                { title: 'Core Production Deliverable', qty: 1, spec: 'Delivered in agreed master format' },
+                { title: 'Final Polish & Client Handoff Package', qty: 1, spec: 'Organized cloud folder + usage notes' }
+              ],
+              totalPrice: 15000,
+              depositPct: 50,
+              revisions: 2,
+              extraRevisionRate: 1500,
+              rushPct: 30,
+              feeBufferPct: 0,
+              included: [
+                'Clear milestone check-in before final production',
+                'Organized cloud delivery link valid for 30 days',
+                'Standard commercial usage rights upon full payment',
+                '2 consolidated revision rounds within 7 days of draft'
+              ],
+              outOfScope: [
+                'Tasks or extra deliverables requested after sign-off',
+                'Third-party software, stock, or licensing fees',
+                'Source/working files unless separately licensed',
+                'Rush weekend delivery without prior rush fee approval'
+              ],
+              questionIds: ['q5', 'q11', 'q17', 'q23', 'q28', 'q33'],
+              clauseIds: ['c1', 'c3', 'c8', 'c15']
+            }
+          }
+        ];
+
+        const DESK_PETS = [
+          { id: 'pet-1', num: 1, name: 'Mochi', role: 'Front-Desk Lead', species: 'Fuzzy Puffball', fur: '#FFFDF9', ear: '#F8D7CE', cheek: '#F6B1A8', accessory: 'bow', accColor: '#F39C8B', badge: 'HV', greeting: 'Welcome to the front desk! Lock in your 50% deposit and out-of-scope list before sending any draft.', rushTip: 'Rush toggle is ON! Mochi added your rush fee automatically so your weekend stays protected.', scopeTip: 'Nice boundary! Clear Out-of-Scope lines save you hours of awkward Messenger back-and-forth.' },
+          { id: 'pet-2', num: 2, name: 'Sesame', role: 'Gray Hype Mascot', species: 'Peppy Cloud Pup', fur: '#B8B5B0', ear: '#8E8A84', cheek: '#E89B93', accessory: 'headset', accColor: '#DC4335', badge: 'HYPE', greeting: 'Let’s get this bag cleanly! Solid scope = fast client approval and zero unpaid edits.', rushTip: 'Speed run mode activated! Make sure the client confirms asset handoff today.', scopeTip: 'Boom! Another scope-creep loophole sealed shut. Sesame approves!' },
+          { id: 'pet-3', num: 3, name: 'Matcha', role: 'Timeline Keeper', species: 'Tea Kitten', fur: '#CFE4A9', ear: '#9BC163', cheek: '#F2A399', accessory: 'leaf', accColor: '#5B8A14', badge: 'CAL', greeting: 'Steeped and steady. Always anchor your final deadline to when client assets arrive.', rushTip: 'Compressed timeline spotted—keep your feedback turnarounds under 24 hours.', scopeTip: 'Great guardrail! Late client feedback should always shift the final date automatically.' },
+          { id: 'pet-4', num: 4, name: 'Yuzu', role: 'Pricing Auditor', species: 'Citrus Chick', fur: '#FFE680', ear: '#F7C948', cheek: '#F28B7D', accessory: 'glasses', accColor: '#292524', badge: 'RATE', greeting: 'Zesty reminder: never quote a flat rate before counting total deliverables and revisions.', rushTip: 'Rush surcharge active—your time scarcity is officially priced in.', scopeTip: 'Smart fee buffer check! Payment processor fees should never eat your profit.' },
+          { id: 'pet-5', num: 5, name: 'Boba', role: 'Revision Bouncer', species: 'Tapioca Bear', fur: '#E7D5C0', ear: '#B08968', cheek: '#E5989B', accessory: 'visor', accColor: '#DC4335', badge: 'REV', greeting: 'Two consolidated revision rounds is the sweet spot. Anything extra gets a clear add-on rate.', rushTip: 'On rush projects, cap revisions to 1 consolidated round to stay sane.', scopeTip: 'Revision guardrail locked! No more endless "just one tiny tweak" threads.' },
+          { id: 'pet-6', num: 6, name: 'Taro', role: 'Notion Archivist', species: 'Velvet Bunny', fur: '#DDD3EC', ear: '#B5A3D4', cheek: '#F1A7B5', accessory: 'badge', accColor: '#6E9E14', badge: 'DOC', greeting: 'Everything documented, nothing assumed. Paste the Notion Markdown tab right into your client portal.', rushTip: 'Use the DM Summary tab for instant approval before building the Notion doc.', scopeTip: 'Clean paper trails protect both you and the client.' },
+          { id: 'pet-7', num: 7, name: 'Espresso', role: 'Sprint Barista', species: 'Roast Shiba', fur: '#C68B59', ear: '#6F4E37', cheek: '#E89588', accessory: 'scarf', accColor: '#DC4335', badge: 'GO', greeting: 'Double-shot clarity! Keep project goals measurable so approval is objective, not vibes-based.', rushTip: 'Espresso mode: high caffeine, high rush fee, zero excuses.', scopeTip: 'Clear deliverables keep coffee breaks peaceful.' },
+          { id: 'pet-8', num: 8, name: 'Pixel', role: 'Web QA Scout', species: 'Block Cat', fur: '#D8E2EC', ear: '#9FB3C8', cheek: '#F4978E', accessory: 'glasses', accColor: '#1C1917', badge: 'QA', greeting: 'Check mobile breakpoints and form routing before promising a launch date.', rushTip: 'Rush web builds need locked copy and brand assets on Day 1.', scopeTip: 'Separating hosting/domain fees from build fees prevents billing surprises.' },
+          { id: 'pet-9', num: 9, name: 'Cloud', role: 'Intake Concierge', species: 'Sky Lamb', fur: '#F5F7FA', ear: '#CBD5E1', cheek: '#F7B2AD', accessory: 'bow', accColor: '#84BD1B', badge: 'IN', greeting: 'Send the Intake Questionnaire first—let the client clarify their vision before you quote.', rushTip: 'No rush countdown starts until the intake form and deposit are both complete.', scopeTip: 'Good questions upfront eliminate 80% of mid-project rewrites.' },
+          { id: 'pet-10', num: 10, name: 'Mango', role: 'Retention Coach', species: 'Sun Gecko', fur: '#FFD166', ear: '#F4A261', cheek: '#E76F51', accessory: 'star', accColor: '#DC4335', badge: 'VIP', greeting: 'Every great one-off brief is a future monthly retainer waiting to happen.', rushTip: 'Deliver fast once, then pitch a calmer monthly retainer package.', scopeTip: 'Check the Business Vault tab for 33 retainer upgrade angles.' },
+          { id: 'pet-11', num: 11, name: 'Pebble', role: 'Contract Shield', species: 'Pocket Tortoise', fur: '#C9C4BA', ear: '#8F8A80', cheek: '#E6A096', accessory: 'beret', accColor: '#57534E', badge: 'LAW', greeting: 'Slow and protected wins the race. Always include a kill-fee and source-file clause.', rushTip: 'Even fast projects deserve written sign-off in DM or email.', scopeTip: 'Kill-fee clauses protect your calendar if a client ghosts mid-sprint.' },
+          { id: 'pet-12', num: 12, name: 'Kimchi', role: 'Hook Director', species: 'Spice Fox', fur: '#F4845F', ear: '#C84B31', cheek: '#FFB5A7', accessory: 'headset', accColor: '#1C1917', badge: 'CUT', greeting: 'First 3 seconds decide everything—spell out hook counts and caption styles in the brief.', rushTip: 'Batch your B-roll and SFX libraries before starting a rush edit.', scopeTip: 'Raw project files are an extra license, never a default freebie.' },
+          { id: 'pet-13', num: 13, name: 'Churro', role: 'Retainer Planner', species: 'Cinnamon Otter', fur: '#D9AE88', ear: '#A47148', cheek: '#F29E95', accessory: 'scarf', accColor: '#6E9E14', badge: 'MO', greeting: 'Predictable monthly output beats chaotic one-off requests every single time.', rushTip: 'Retainer clients get priority turnaround—others pay the rush fee.', scopeTip: 'Unused retainer hours don’t roll over infinitely—add a cap clause!' },
+          { id: 'pet-14', num: 14, name: 'Olive', role: 'Brand Stylist', species: 'Sage Frog', fur: '#B5D692', ear: '#7DA856', cheek: '#F4A29E', accessory: 'beret', accColor: '#DC4335', badge: 'HEX', greeting: '2 brand directions max! Too many options overwhelm clients and stall approvals.', rushTip: 'Stick to 1 direction on rush brand sprints.', scopeTip: 'Clarify who pays for commercial font licenses right here in the brief.' },
+          { id: 'pet-15', num: 15, name: 'Pepper', role: 'Red-Flag Spotter', species: 'Tuxedo Cat', fur: '#4A4845', ear: '#2B2A28', cheek: '#F28B82', accessory: 'glasses', accColor: '#F5F2EB', badge: 'SCAN', greeting: 'No deposit + vague goal + "quick favor" = classic red flag. Keep your guardrails visible!', rushTip: 'Never waive a rush fee just because a client says "it’s urgent for tomorrow."', scopeTip: 'Watch the Scope Risk Meter—aim for Low Risk before hitting Copy!' },
+          { id: 'pet-16', num: 16, name: 'Fig', role: 'DM Negotiator', species: 'Plum Hamster', fur: '#D6B7C6', ear: '#A37A8E', cheek: '#F5A3A9', accessory: 'badge', accColor: '#DC4335', badge: 'DM', greeting: 'Clients read short messages on phones. Use Tab 3 Short DM to close deals in 60 seconds.', rushTip: 'Send the deposit payment link right below the DM Summary.', scopeTip: 'Compact DM summaries prevent misreading long PDFs.' },
+          { id: 'pet-17', num: 17, name: 'Biscuit', role: 'Handoff Butler', species: 'Butter Corgi', fur: '#F3C98B', ear: '#D49A56', cheek: '#F29B92', accessory: 'bow', accColor: '#6E9E14', badge: 'ZIP', greeting: 'Clean folders, clear file names, and a final handoff checklist make clients refer you.', rushTip: 'Confirm final export formats (MP4/SVG/PDF) before rendering.', scopeTip: 'Set a 30-day cloud download window so you aren’t free lifetime storage.' },
+          { id: 'pet-18', num: 18, name: 'Waffles', role: 'Milestone Chef', species: 'Golden Duck', fur: '#FCE08B', ear: '#E9B949', cheek: '#F48C7F', accessory: 'visor', accColor: '#6E9E14', badge: 'PH1', greeting: 'Break big builds into Phase 1, 2, and 3 so momentum never stalls.', rushTip: 'Use the Smart Milestone Splitter in Power Tools to map daily checkpoints.', scopeTip: 'Tie milestone payments to milestone deliveries, never open-ended dates.' },
+          { id: 'pet-19', num: 19, name: 'Clover', role: 'Fee Protector', species: 'Mint Koala', fur: '#BEE3CB', ear: '#84BD9C', cheek: '#F4A2A0', accessory: 'leaf', accColor: '#3A5706', badge: 'NET', greeting: 'PayPal, Wise, or Stripe fees add up! Use the Fee / Tax Buffer input when quoting.', rushTip: 'Ask for instant bank/GCash/Wise transfer on rush deposits.', scopeTip: 'Your quoted net profit should match what lands in your bank.' },
+          { id: 'pet-20', num: 20, name: 'Nori', role: 'Asset Wrangler', species: 'Onigiri Seal', fur: '#F8FAFC', ear: '#475569', cheek: '#F5A3A3', accessory: 'bandana', accColor: '#334155', badge: 'RAW', greeting: 'No Google Drive link = no editing start. Make asset delivery a kickoff prerequisite.', rushTip: 'Verify audio quality and link permissions immediately upon receipt.', scopeTip: 'Ask for 2–3 peg links upfront so you nail the vibe on Draft 1.' },
+          { id: 'pet-21', num: 21, name: 'Sprout', role: 'Onboarding Pal', species: 'Seedling Penguin', fur: '#D8EBE4', ear: '#689F12', cheek: '#F49D94', accessory: 'leaf', accColor: '#84BD1B', badge: 'HI', greeting: 'A warm welcome email sets the tone for a respectful, drama-free partnership.', rushTip: 'Set communication hours (e.g., 9AM–6PM PHT) in your welcome note.', scopeTip: 'Check Power Tool #7 to generate your onboarding email in one click.' },
+          { id: 'pet-22', num: 22, name: 'Puddle', role: 'Feedback Filter', species: 'Rain Axolotl', fur: '#F7D6E0', ear: '#E598B2', cheek: '#E86F8A', accessory: 'star', accColor: '#DC4335', badge: 'LIST', greeting: 'One consolidated bullet list beats 19 separate voice notes at midnight.', rushTip: 'Ask for frame-accurate timestamps on video feedback.', scopeTip: 'Consolidating feedback turns 5 mini-edits into 1 clean round.' },
+          { id: 'pet-23', num: 23, name: 'Maple', role: 'Value Anchor', species: 'Autumn Squirrel', fur: '#E09F67', ear: '#B5653B', cheek: '#E77B6F', accessory: 'scarf', accColor: '#9E261B', badge: 'ROI', greeting: 'Price the outcome, not just the hours. Link deliverables to the client’s Primary Goal.', rushTip: 'Urgency has high business value—charge for the speed you deliver.', scopeTip: 'When clients see the ROI, they stop haggling over revisions.' },
+          { id: 'pet-24', num: 24, name: 'Dumpling', role: 'Template Maker', species: 'Bao Panda', fur: '#F7F4ED', ear: '#3F3C38', cheek: '#F29C96', accessory: 'bow', accColor: '#DC4335', badge: 'JSON', greeting: 'Save your best briefs as JSON Presets so you can quote new leads in under 90 seconds.', rushTip: 'Duplicate a preset, swap the client name, and hit Copy DM Summary.', scopeTip: 'You can even package niche brief templates as digital products!' },
+          { id: 'pet-25', num: 25, name: 'Lychee', role: 'Creator Advocate', species: 'Blush Bunny', fur: '#FFE5EC', ear: '#F2B5C7', cheek: '#E87A90', accessory: 'crown', accColor: '#E9B949', badge: 'PRO', greeting: 'Friendly tone, firm boundaries. You can be warm AND strictly enforce your scope!', rushTip: 'Protect your creative energy—rested creators make better work.', scopeTip: 'Polite script templates in Power Tools take the stress out of saying no.' },
+          { id: 'pet-26', num: 26, name: 'Pistachio', role: 'Package Architect', species: 'Nut Bear', fur: '#D5E3B8', ear: '#98B56B', cheek: '#F2A399', accessory: 'glasses', accColor: '#3A5706', badge: 'TIER', greeting: 'Never offer a single take-it-or-leave-it price when 3 tiers anchor value naturally.', rushTip: 'Offer Priority Delivery as the Tier 3 perk.', scopeTip: 'Try Power Tool #19 to turn this brief into Good / Better / Best packages.' },
+          { id: 'pet-27', num: 27, name: 'Cinder', role: 'Night-Owl Dev', species: 'Slate Owl', fur: '#9AA0A6', ear: '#5F6368', cheek: '#E8958B', accessory: 'visor', accColor: '#84BD1B', badge: 'DEV', greeting: 'Dark mode ready for late-night client scoping. Keep API & third-party costs explicit.', rushTip: 'Freeze feature scope before writing a single line of production code.', scopeTip: '14-day bug window covers broken layout—new features are a Change Order.' },
+          { id: 'pet-28', num: 28, name: 'Honey', role: 'Follow-Up Bee', species: 'Nectar Bear', fur: '#FDE69E', ear: '#D99B26', cheek: '#F08C7E', accessory: 'crown', accColor: '#DC4335', badge: 'PING', greeting: 'Polite follow-ups close more deals than flashy portfolios. Always set a quote expiry date.', rushTip: 'Quote validity of 7 days keeps your calendar slots from staying held hostage.', scopeTip: 'Grab a payment or cold-lead script in Power Tools whenever a lead goes quiet.' },
+          { id: 'pet-29', num: 29, name: 'Ginger', role: 'Agency Partner', species: 'Snap Red Panda', fur: '#E88D67', ear: '#9E3E22', cheek: '#F8B195', accessory: 'bandana', accColor: '#1C1917', badge: 'B2B', greeting: 'Working white-label for an agency? Strip client pricing with the Subcontractor Brief tool!', rushTip: 'Lock agency turnaround expectations 48 hours ahead of their client deadline.', scopeTip: 'White-label NDA & portfolio rights should always be clarified upfront.' },
+          { id: 'pet-30', num: 30, name: 'Tofu', role: 'Minimalist Cub', species: 'Square Cloud', fur: '#FFFFFF', ear: '#D6D3CD', cheek: '#F7A9A1', accessory: 'badge', accColor: '#1C1917', badge: 'ZEN', greeting: 'Clean brief, calm week. Fewer vague adjectives, more concrete quantities and formats.', rushTip: 'Use the Ultra-Compact DM toggle when pitching busy founders.', scopeTip: 'Every deliverable row needs a clear quantity and spec note.' },
+          { id: 'pet-31', num: 31, name: 'Kiwi', role: 'Spec Checker', species: 'Fuzzy Bird', fur: '#C2D59B', ear: '#7B9E46', cheek: '#F29C96', accessory: 'glasses', accColor: '#6E9E14', badge: 'SPEC', greeting: 'Aspect ratio, file type, color space—nailing technical specs upfront avoids painful re-exports.', rushTip: 'Check platform safe zones (TikTok/Reels UI overlays) before exporting.', scopeTip: 'Power Tool #27 builds an instant Platform Export Spec Sheet.' },
+          { id: 'pet-32', num: 32, name: 'Pretzel', role: 'Change-Order Pro', species: 'Twist Pup', fur: '#DFB07D', ear: '#9E6A3A', cheek: '#F0938B', accessory: 'bow', accColor: '#DC4335', badge: 'ADD', greeting: 'Never say "no" to mid-project extras—say "yes, here is the quick Add-On quote!"', rushTip: 'Every add-on adjusts either price, deadline, or both.', scopeTip: 'Power Tool #25 turns client extra requests into polite Scope Change Orders.' },
+          { id: 'pet-33', num: 33, name: 'Comet', role: 'Launch Captain', species: 'Star Cat', fur: '#DCE7F7', ear: '#7F9EC9', cheek: '#F59E9E', accessory: 'star', accColor: '#84BD1B', badge: 'SHIP', greeting: 'Ready for liftoff! Review your Clean Brief, copy it neatly, and ship with confidence.', rushTip: 'Double-check your deadline countdown and deposit split before hitting send.', scopeTip: 'Ask for a testimonial 48 hours after final delivery while the win is fresh!' }
+        ];
+
+        function renderPetSVG(pet, size, mood) {
+          const p = pet || DESK_PETS[0];
+          const sz = size || 68;
+          const m = mood || 'happy';
+          const mouth = m === 'alert'
+            ? '<ellipse cx="50" cy="63" rx="4" ry="5" fill="#292524"/>'
+            : m === 'hype'
+              ? '<path d="M41 59 Q50 70 59 59 Z" fill="#DC4335" stroke="#292524" stroke-width="2.2"/>'
+              : '<path d="M43 60 Q46.5 64 50 60 Q53.5 64 57 60" fill="none" stroke="#292524" stroke-width="2.4" stroke-linecap="round"/>';
+          let accSvg = '';
+          if (p.accessory === 'bow') {
+            accSvg = '<g transform="translate(68, 22) rotate(14)"><path d="M0 0 L-11 -6 L-11 6 Z" fill="' + p.accColor + '" stroke="#292524" stroke-width="2" stroke-linejoin="round"/><path d="M0 0 L11 -6 L11 6 Z" fill="' + p.accColor + '" stroke="#292524" stroke-width="2" stroke-linejoin="round"/><circle cx="0" cy="0" r="3.8" fill="' + p.accColor + '" stroke="#292524" stroke-width="2"/></g>';
+          } else if (p.accessory === 'headset') {
+            accSvg = '<path d="M22 48 C22 22, 78 22, 78 48" fill="none" stroke="#292524" stroke-width="3.5" stroke-linecap="round"/><rect x="16" y="44" width="8" height="15" rx="4" fill="' + p.accColor + '" stroke="#292524" stroke-width="2"/><rect x="76" y="44" width="8" height="15" rx="4" fill="' + p.accColor + '" stroke="#292524" stroke-width="2"/><path d="M78 57 Q74 66 60 66" fill="none" stroke="#292524" stroke-width="2.4" stroke-linecap="round"/><circle cx="59" cy="66" r="2.6" fill="' + p.accColor + '"/>';
+          } else if (p.accessory === 'glasses') {
+            accSvg = '<circle cx="38" cy="51" r="7.5" fill="rgba(255,255,255,0.28)" stroke="' + p.accColor + '" stroke-width="2.4"/><circle cx="62" cy="51" r="7.5" fill="rgba(255,255,255,0.28)" stroke="' + p.accColor + '" stroke-width="2.4"/><line x1="45.5" y1="51" x2="54.5" y2="51" stroke="' + p.accColor + '" stroke-width="2.4"/>';
+          } else if (p.accessory === 'beret') {
+            accSvg = '<path d="M28 28 C34 14, 68 14, 72 28 C60 31, 40 31, 28 28 Z" fill="' + p.accColor + '" stroke="#292524" stroke-width="2.2"/><line x1="50" y1="17" x2="52" y2="12" stroke="#292524" stroke-width="2.5" stroke-linecap="round"/>';
+          } else if (p.accessory === 'leaf') {
+            accSvg = '<path d="M50 22 Q50 11 61 10 Q61 21 50 22 Z" fill="' + p.accColor + '" stroke="#292524" stroke-width="2"/><line x1="50" y1="22" x2="50" y2="27" stroke="#292524" stroke-width="2.4" stroke-linecap="round"/>';
+          } else if (p.accessory === 'crown') {
+            accSvg = '<path d="M36 25 L39 14 L46 20 L50 12 L54 20 L61 14 L64 25 Z" fill="' + p.accColor + '" stroke="#292524" stroke-width="2" stroke-linejoin="round"/>';
+          } else if (p.accessory === 'star') {
+            accSvg = '<polygon points="73,16 75.5,22 82,22 76.8,26 78.8,32 73,28.5 67.2,32 69.2,26 64,22 70.5,22" fill="' + p.accColor + '" stroke="#292524" stroke-width="1.8" stroke-linejoin="round"/>';
+          } else if (p.accessory === 'visor') {
+            accSvg = '<path d="M26 36 Q50 28 74 36 L78 41 Q50 36 22 41 Z" fill="' + p.accColor + '" stroke="#292524" stroke-width="2" stroke-linejoin="round"/>';
+          } else if (p.accessory === 'scarf' || p.accessory === 'bandana') {
+            accSvg = '<path d="M29 73 Q50 81 71 73 L68 81 Q50 86 32 81 Z" fill="' + p.accColor + '" stroke="#292524" stroke-width="2" stroke-linejoin="round"/>';
+          }
+          return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 100 100" role="img" aria-label="' + p.name + ' mascot">' +
+            '<circle cx="31" cy="30" r="11" fill="' + p.ear + '" stroke="#292524" stroke-width="2.4"/>' +
+            '<circle cx="69" cy="30" r="11" fill="' + p.ear + '" stroke="#292524" stroke-width="2.4"/>' +
+            '<path d="M22 56 C22 33, 35 24, 50 24 C65 24, 78 33, 78 56 C78 73, 66 80, 50 80 C34 80, 22 73, 22 56 Z" fill="' + p.fur + '" stroke="#292524" stroke-width="2.6"/>' +
+            '<ellipse cx="34" cy="59" rx="5.2" ry="3.2" fill="' + p.cheek + '" opacity="0.85"/>' +
+            '<ellipse cx="66" cy="59" rx="5.2" ry="3.2" fill="' + p.cheek + '" opacity="0.85"/>' +
+            '<circle cx="39" cy="51" r="3.4" fill="#292524"/>' +
+            '<circle cx="61" cy="51" r="3.4" fill="#292524"/>' +
+            '<circle cx="37.8" cy="49.7" r="1.2" fill="#FFFFFF"/>' +
+            '<circle cx="59.8" cy="49.7" r="1.2" fill="#FFFFFF"/>' +
+            mouth + accSvg +
+            '<rect x="33" y="79" width="34" height="14" rx="5" fill="#FFFFFF" stroke="#292524" stroke-width="2.2"/>' +
+            '<text x="50" y="89" text-anchor="middle" font-family="monospace" font-size="8.5" font-weight="700" fill="#292524">' + p.badge + '</text>' +
+            '</svg>';
+        }
+
+        /* ==================================================================
+           DATA: 33 STUDIO FEATURES, 33 CLAUSES, 33 INTAKE QUESTIONS,
+                 33 BUSINESS VAULT IDEAS, 33 POWER TOOLS METADATA
+           ================================================================== */
+        const STUDIO_FEATURES = [
+          { id: 'sf1', num: 1, category: 'Risk & Scope', title: 'Live Scope-Creep Risk Meter', desc: 'Evaluates deposit %, revision caps, out-of-scope density, and deadline pressure in real time.', actionType: 'focus', target: 'risk-meter', actionLabel: 'Inspect Meter' },
+          { id: 'sf2', num: 2, category: 'Finance', title: 'Automatic Deposit & Balance Split', desc: 'Instant tabular calculation of Deposit Due Now vs. Final Balance Due on Delivery.', actionType: 'focus', target: 'pricing-section', actionLabel: 'Open Pricing' },
+          { id: 'sf3', num: 3, category: 'Finance', title: 'Rush-Turnaround Fee Estimator', desc: 'One-click Rush toggle automatically adds your percentage surcharge to the quote total.', actionType: 'toggleState', target: 'isRush', actionLabel: 'Toggle Rush' },
+          { id: 'sf4', num: 4, category: 'Guardrails', title: 'Revision Limit & Overage Tracker', desc: 'Locks included revision rounds and spells out your per-extra-round rate clearly.', actionType: 'focus', target: 'revisions-input', actionLabel: 'Set Revisions' },
+          { id: 'sf5', num: 5, category: 'Timeline', title: 'Deadline Countdown Readout', desc: 'Computes exact calendar or business days remaining from today to your final delivery date.', actionType: 'focus', target: 'deadline-input', actionLabel: 'Check Date' },
+          { id: 'sf6', num: 6, category: 'Preview', title: 'Live Word & Character Counter', desc: 'Displays exact character and word totals for Notion docs and social DM length caps.', actionType: 'tab', target: 'dm', actionLabel: 'View Counts' },
+          { id: 'sf7', num: 7, category: 'Export', title: 'Notion Block Formatter', desc: 'Generates Notion-ready Markdown with callouts, pricing tables, and deliverable checklists.', actionType: 'tab', target: 'notion', actionLabel: 'Open Notion Tab' },
+          { id: 'sf8', num: 8, category: 'Export', title: 'Ultra-Compact DM Compressor', desc: 'Compresses your brief into a mobile-friendly summary built for TikTok, IG, and Viber DMs.', actionType: 'toggleCompactDM', target: 'compactDM', actionLabel: 'Toggle Compact DM' },
+          { id: 'sf9', num: 9, category: 'Presets', title: 'JSON Preset Exporter', desc: 'Downloads your entire brief configuration as a reusable .json file for repeat clients.', actionType: 'export', target: 'json', actionLabel: 'Export .json' },
+          { id: 'sf10', num: 10, category: 'Presets', title: 'JSON Preset Importer', desc: 'Loads any saved HandleVault .json brief file or pasted JSON payload back into the studio.', actionType: 'modal', target: 'import-modal', actionLabel: 'Import .json' },
+          { id: 'sf11', num: 11, category: 'Persistence', title: 'LocalStorage Auto-Recovery', desc: 'Automatically persists every edit locally in your browser with zero server dependency.', actionType: 'saveSnapshot', target: 'save', actionLabel: 'Save Snapshot' },
+          { id: 'sf12', num: 12, category: 'Appearance', title: '4 Free Global Studio Themes', desc: 'Instant CSS-variable theme switcher updating every surface, input, card, and preview.', actionType: 'modal', target: 'theme-modal', actionLabel: 'Pick Theme' },
+          { id: 'sf13', num: 13, category: 'Risk & Scope', title: 'Client Red-Flag Quick Scanner', desc: 'Flags missing deposits, zero out-of-scope rules, or vague goals before sending.', actionType: 'tool', target: 'pt2', actionLabel: 'Run Analyzer' },
+          { id: 'sf14', num: 14, category: 'Scope', title: 'Deliverable Quantity Multiplier', desc: 'Attach crisp x1, x4, x12 quantities and technical spec notes per deliverable row.', actionType: 'focus', target: 'deliverables-section', actionLabel: 'Edit Deliverables' },
+          { id: 'sf15', num: 15, category: 'Finance', title: 'Tax & Payment Fee Buffer Toggle', desc: 'Adds a clean 0%–15% buffer to cover PayPal, Wise, Stripe, or withholding fees.', actionType: 'focus', target: 'fee-buffer-input', actionLabel: 'Adjust Buffer' },
+          { id: 'sf16', num: 16, category: 'Guardrails', title: 'Watermark & Draft Notice Toggle', desc: 'Embeds a clear Draft / Watermark protection clause until final payment clears.', actionType: 'toggleOption', target: 'includeWatermark', actionLabel: 'Toggle Notice' },
+          { id: 'sf17', num: 17, category: 'Delivery', title: 'Handoff Checklist Generator', desc: 'Appends a structured final delivery and asset handoff checklist to the client brief.', actionType: 'toggleOption', target: 'includeHandoff', actionLabel: 'Toggle Handoff' },
+          { id: 'sf18', num: 18, category: 'Appearance', title: 'Light & Dark Quick Switcher', desc: 'Toggle smoothly between warm light studio palettes and crisp creator dark mode.', actionType: 'toggleTheme', target: 'theme', actionLabel: 'Switch Mode' },
+          { id: 'sf19', num: 19, category: 'Finance', title: '8-Currency Instant Switcher', desc: 'Switch effortlessly between PHP ₱, USD $, EUR €, GBP £, AUD A$, SGD S$, CAD C$, and JPY ¥.', actionType: 'focus', target: 'currency-select', actionLabel: 'Select Currency' },
+          { id: 'sf20', num: 20, category: 'Workflow', title: 'Non-Destructive Mode Switching', desc: 'Switch across all 5 core modes while keeping your client info and custom notes intact.', actionType: 'togglePreserve', target: 'preserve', actionLabel: 'Toggle Preserve' },
+          { id: 'sf21', num: 21, category: 'Intake', title: 'Reference & Peg Link Manager', desc: 'Collect and preview clickable TikTok, Reels, Behance, or web inspiration links.', actionType: 'focus', target: 'peg-input', actionLabel: 'Add Peg Link' },
+          { id: 'sf22', num: 22, category: 'Guardrails', title: 'Kill-Fee Cancellation Protection', desc: 'Adds a clear 35% kill-fee clause if the project is cancelled mid-production.', actionType: 'toggleClause', target: 'c3', actionLabel: 'Toggle Kill-Fee' },
+          { id: 'sf23', num: 23, category: 'Guardrails', title: 'Raw & Source File Ownership Guard', desc: 'Explicitly separates final exports from raw working project files (.prproj/.fig/.ai).', actionType: 'toggleClause', target: 'c4', actionLabel: 'Toggle Source Guard' },
+          { id: 'sf24', num: 24, category: 'Timeline', title: 'Late-Feedback Timeline Shift Rule', desc: 'Automatically includes a 1-for-1 deadline shift clause when client feedback is delayed.', actionType: 'toggleClause', target: 'c9', actionLabel: 'Toggle Shift Rule' },
+          { id: 'sf25', num: 25, category: 'Guardrails', title: '33 Clickable Scope Clauses', desc: 'One-click library of 33 tested scope protection clauses ready to append to your brief.', actionType: 'libraryTab', target: 'clauses', actionLabel: 'Browse Clauses' },
+          { id: 'sf26', num: 26, category: 'Scope', title: 'Dual-Column Scope Separator', desc: 'Visually splits Included deliverables from Explicitly Out-of-Scope boundaries.', actionType: 'focus', target: 'scope-columns', actionLabel: 'Edit Scope Lists' },
+          { id: 'sf27', num: 27, category: 'Export', title: 'Shareable URL Hash Snapshot', desc: 'Encodes your intake questionnaire or brief into a shareable GitHub Pages link.', actionType: 'shareLink', target: 'share', actionLabel: 'Copy Share Link' },
+          { id: 'sf28', num: 28, category: 'Export', title: 'Print-Ready Clean PDF Brief', desc: 'Dedicated print stylesheet strips studio controls so browser Print saves a crisp PDF.', actionType: 'print', target: 'print', actionLabel: 'Print / Save PDF' },
+          { id: 'sf29', num: 29, category: 'Persistence', title: '5-Slot Local Draft Vault', desc: 'Save up to 5 named client drafts in localStorage and reload any brief in one click.', actionType: 'modal', target: 'drafts-modal', actionLabel: 'Open Drafts' },
+          { id: 'sf30', num: 30, category: 'Approval', title: 'Client Sign-Off Approval Block', desc: 'Appends a formal Client Name, Signature/Approval, and Date section to Brief & Notion.', actionType: 'toggleOption', target: 'includeSignOff', actionLabel: 'Toggle Sign-Off' },
+          { id: 'sf31', num: 31, category: 'Finance', title: 'Effective Hourly Rate Sanity Check', desc: 'Checks your quoted total against estimated production hours so you never underprice.', actionType: 'tool', target: 'pt5', actionLabel: 'Check Rate' },
+          { id: 'sf32', num: 32, category: 'Timeline', title: 'Business-Days Turnaround Filter', desc: 'Excludes Saturdays and Sundays from turnaround count when calculating working days.', actionType: 'toggleOption', target: 'excludeWeekends', actionLabel: 'Toggle Business Days' },
+          { id: 'sf33', num: 33, category: 'Export', title: '1-Click .md & .txt Downloads', desc: 'Exports clean Markdown or plain-text briefs directly to your device downloads folder.', actionType: 'export', target: 'md', actionLabel: 'Download .md' }
+        ];
+
+        const SCOPE_CLAUSES = [
+          { id: 'c1', num: 1, category: 'Revisions', title: 'Consolidated Revision Rounds', text: 'All revision feedback must be submitted in one consolidated bulleted list per round. Multiple fragmented messages count as separate rounds.' },
+          { id: 'c2', num: 2, category: 'Payments', title: 'Upfront Deposit Before Kickoff', text: 'Production calendar slot is reserved only upon receipt of the agreed upfront deposit. No drafts begin prior to deposit confirmation.' },
+          { id: 'c3', num: 3, category: 'Payments', title: 'Project Kill-Fee Protection', text: 'If the project is paused or cancelled by the client after kickoff, the initial deposit is non-refundable and completed milestone work remains billable (minimum 35% kill fee).' },
+          { id: 'c4', num: 4, category: 'Files & Rights', title: 'Final Exports Only (No Raw Source Files)', text: 'Deliverables include final compressed/master export files only. Editable native source files (.prproj, .fig, .ai, .psd) require a separate buyout fee.' },
+          { id: 'c5', num: 5, category: 'Revisions', title: 'Direction Lock After Concept Approval', text: 'Once the initial creative direction or visual moodboard is approved, a complete pivot in style or concept is billed as a new scope add-on.' },
+          { id: 'c6', num: 6, category: 'Scope Boundaries', title: 'Change Order for Mid-Project Extras', text: 'Any new deliverable, extra section, or feature requested outside this brief requires a written Change Order with updated fee and timeline.' },
+          { id: 'c7', num: 7, category: 'Communication', title: 'Official Async Office Hours', text: 'Project communication runs Monday–Friday, 9:00 AM–6:00 PM (studio timezone) via agreed chat/email with a standard 24-hour business response SLA.' },
+          { id: 'c8', num: 8, category: 'Payments', title: 'Final Balance Prior to Clean Export', text: 'Watermarked or preview versions are shared for final approval; clean high-resolution/unwatermarked exports are released upon full balance settlement.' },
+          { id: 'c9', num: 9, category: 'Timeline', title: '1-for-1 Late Feedback Timeline Shift', text: 'Every business day of delay in client feedback or required asset delivery automatically shifts the final delivery deadline forward by at least one business day.' },
+          { id: 'c10', num: 10, category: 'Files & Rights', title: 'Commercial License Upon Full Payment', text: 'Full commercial usage rights transfer to the client only after 100% of the invoice balance is paid. Draft concepts remain creator property.' },
+          { id: 'c11', num: 11, category: 'Scope Boundaries', title: 'Third-Party Tools & Subscriptions Excluded', text: 'Paid fonts, stock footage, plugins, hosting, domains, and SaaS licenses are billed directly to the client unless explicitly itemized.' },
+          { id: 'c12', num: 12, category: 'Timeline', title: 'Dormant Project Archival (14-Day Rule)', text: 'If a client becomes unresponsive for 14 consecutive days, the project is marked paused and requires a restart scheduling check upon return.' },
+          { id: 'c13', num: 13, category: 'Revisions', title: '7-Day Revision Window Limit', text: 'Included revision rounds must be requested within 7 calendar days of draft delivery; otherwise, the draft is deemed approved.' },
+          { id: 'c14', num: 14, category: 'Scope Boundaries', title: 'Timecoded Video Feedback Requirement', text: 'Video edit notes must include exact timestamps (MM:SS) and clear action notes. Vague requests like "make it pop more" require a quick alignment note.' },
+          { id: 'c15', num: 15, category: 'Payments', title: '7-Day Quote Validity Window', text: 'Pricing and delivery dates outlined in this brief remain valid for 7 calendar days from the issue date before re-quoting.' },
+          { id: 'c16', num: 16, category: 'Files & Rights', title: 'Portfolio & Case Study Display Right', text: 'Creator retains the right to showcase completed non-confidential deliverables in portfolio, reels, and social case studies after client launch.' },
+          { id: 'c17', num: 17, category: 'Timeline', title: 'Rush Surcharge Trigger', text: 'Requests requiring turnaround under 48 hours or weekend/holiday production incur the agreed Rush Turnaround surcharge.' },
+          { id: 'c18', num: 18, category: 'Scope Boundaries', title: '14-Day Post-Launch Bug Support', text: 'Web builds include 14 days of complimentary bug fixes on agreed layout/features. New page sections or third-party breaks are billed separately.' },
+          { id: 'c19', num: 19, category: 'Scope Boundaries', title: 'No Rollover on Retainer Hours', text: 'Monthly retainer deliverables and support hours expire at the end of each billing cycle and do not roll over into subsequent months.' },
+          { id: 'c20', num: 20, category: 'Communication', title: 'Single Point-of-Contact Approval', text: 'Client designates one decision-maker to consolidate internal team/stakeholder feedback before submitting revisions.' },
+          { id: 'c21', num: 21, category: 'Files & Rights', title: '30-Day Cloud Storage Retention', text: 'Final export folders remain hosted on cloud delivery links for 30 days post-handoff. Clients are responsible for downloading local backups.' },
+          { id: 'c22', num: 22, category: 'Payments', title: 'Payment Processing Fee Transparency', text: 'Client covers any intermediary bank wire or cross-border payment fees so the full net invoice amount reaches the creator.' },
+          { id: 'c23', num: 23, category: 'Scope Boundaries', title: 'Audio & Footage Quality Disclaimer', text: 'Final video/audio quality depends on source material provided. Extreme background noise or low-res footage cannot be magically reconstructed.' },
+          { id: 'c24', num: 24, category: 'Timeline', title: 'Kickoff Starts Upon Complete Assets', text: 'Turnaround countdown begins only when BOTH the upfront deposit AND all required raw assets/copy have been delivered in working links.' },
+          { id: 'c25', num: 25, category: 'Communication', title: 'Meeting Cap & Async-First Policy', text: 'Project includes scheduled milestone check-ins only. Unscheduled ad-hoc calls exceeding 30 minutes/week are billed at standard consulting rates.' },
+          { id: 'c26', num: 26, category: 'Revisions', title: 'Minor Polish vs. Full Re-Cut', text: 'Included revisions cover pacing, text fixes, color tweaks, and swaps—not full re-cuts using entirely new raw footage or new scripts.' },
+          { id: 'c27', num: 27, category: 'Files & Rights', title: 'Paid Ad Usage & Whitelisting Rider', text: 'Quoted rate covers organic social/web usage. Paid media ad amplification or perpetual worldwide buyout requires a licensing add-on.' },
+          { id: 'c28', num: 28, category: 'Payments', title: 'Late Invoice Grace & Pause Policy', text: 'Invoices overdue by more than 5 business days pause ongoing retainer publishing or milestone delivery until balance is cleared.' },
+          { id: 'c29', num: 29, category: 'Scope Boundaries', title: 'Copywriting & Proofreading Responsibility', text: 'Client is responsible for final factual, legal, and spelling accuracy of supplied brand copy, prices, and disclaimers prior to final export.' },
+          { id: 'c30', num: 30, category: 'Communication', title: 'No Password Sharing Without 2FA Protocol', text: 'For social or web access, client provides delegated manager/editor permissions rather than personal master passwords wherever supported.' },
+          { id: 'c31', num: 31, category: 'Timeline', title: 'Public Holiday Schedule Buffer', text: 'National public holidays are non-working studio days and are excluded from standard turnaround calculations.' },
+          { id: 'c32', num: 32, category: 'Files & Rights', title: 'Unused Draft Concepts Retained', text: 'Unused logo sketches, alternate hooks, or rejected layout concepts remain the intellectual property of the creator.' },
+          { id: 'c33', num: 33, category: 'Payments', title: 'Refund Waiver After Milestone Delivery', text: 'Once a milestone draft has been delivered in good faith against this agreed brief, fees for completed work are non-refundable.' }
+        ];
+
+        const INTAKE_QUESTIONS = [
+          { id: 'q1', num: 1, category: 'Strategy', question: 'What is the single #1 action you want viewers or visitors to take after seeing this?', purpose: 'Aligns creative hook and CTA before production.' },
+          { id: 'q2', num: 2, category: 'Strategy', question: 'In 2–3 sentences, what makes your offer different from your closest competitor?', purpose: 'Sharpens positioning and messaging hooks.' },
+          { id: 'q3', num: 3, category: 'Strategy', question: 'Who is your ideal buyer, and what objection stops them from buying today?', purpose: 'Targets pain points in copy and visuals.' },
+          { id: 'q4', num: 4, category: 'Strategy', question: 'Where will traffic to this project come from (TikTok bio, Meta ads, organic search)?', purpose: 'Shapes above-the-fold framing and speed priorities.' },
+          { id: 'q5', num: 5, category: 'Strategy', question: 'What does a successful outcome 30 days after launch look like in numbers?', purpose: 'Establishes measurable success criteria.' },
+          { id: 'q6', num: 6, category: 'Strategy', question: 'Are there any brand words, styles, or tropes you strictly want us to avoid?', purpose: 'Prevents off-brand drafts on Round 1.' },
+          { id: 'q7', num: 7, category: 'Deliverables', question: 'Exact count and length/format of each final video or asset needed?', purpose: 'Eliminates quantity ambiguity.' },
+          { id: 'q8', num: 8, category: 'Deliverables', question: 'Which specific deliverables are highest priority if we phase the launch?', purpose: 'Protects launch date via smart phasing.' },
+          { id: 'q9', num: 9, category: 'Deliverables', question: 'Do you need variations (e.g., 3 hook versions or multiple aspect ratios per asset)?', purpose: 'Captures multiplier deliverables upfront.' },
+          { id: 'q10', num: 10, category: 'Deliverables', question: 'Which exact page sections or lead forms must be live on Day 1?', purpose: 'Prevents surprise extra page sections.' },
+          { id: 'q11', num: 11, category: 'Deliverables', question: 'Will anyone on your team need editable templates (Canva/Figma) after handoff?', purpose: 'Surfaces template vs. flat export pricing.' },
+          { id: 'q12', num: 12, category: 'Deliverables', question: 'Do you need closed captions, subtitles, or translated versions included?', purpose: 'Accounts for captioning time.' },
+          { id: 'q13', num: 13, category: 'Assets/Pegs', question: 'Share 2–3 reference links (TikToks, Reels, sites, or brands) whose pacing/vibe you love—and WHY.', purpose: 'Translates subjective taste into concrete direction.' },
+          { id: 'q14', num: 14, category: 'Assets/Pegs', question: 'Where is your brand kit (logo SVG/PNG, hex colors, fonts) stored? Please share an open link.', purpose: 'Ensures Day 1 asset readiness.' },
+          { id: 'q15', num: 15, category: 'Assets/Pegs', question: 'Who will upload raw footage, product photos, or copy docs, and by what exact date?', purpose: 'Assigns client accountability for inputs.' },
+          { id: 'q16', num: 16, category: 'Assets/Pegs', question: 'Do you have authentic customer testimonials, reviews, or metrics we can feature?', purpose: 'Strengthens social proof in designs.' },
+          { id: 'q17', num: 17, category: 'Assets/Pegs', question: 'Do you have licensed music, SFX, or stock subscriptions you prefer us to use?', purpose: 'Avoids copyright strikes or unexpected stock fees.' },
+          { id: 'q18', num: 18, category: 'Assets/Pegs', question: 'Can you share 1 example of a competitor or style you definitely do NOT want?', purpose: 'Narrows creative boundaries immediately.' },
+          { id: 'q19', num: 19, category: 'Tech/Specs', question: 'Which platforms will you publish on (TikTok, IG Reels, YT Shorts, LinkedIn, Print)?', purpose: 'Locks aspect ratios and UI safe zones.' },
+          { id: 'q20', num: 20, category: 'Tech/Specs', question: 'Are there print dimensions, bleed specs, or packaging dielines required?', purpose: 'Prevents costly CMYK/resolution redo.' },
+          { id: 'q21', num: 21, category: 'Tech/Specs', question: 'Which scheduling tool or workspace does your team use (Meta Suite, Notion, Slack, Drive)?', purpose: 'Integrates smoothly into client ops.' },
+          { id: 'q22', num: 22, category: 'Tech/Specs', question: 'Where is your domain hosted, and what form/CRM/pixel integrations are needed?', purpose: 'Surfaces DNS, Zapier, or analytics needs.' },
+          { id: 'q23', num: 23, category: 'Tech/Specs', question: 'Are there file size limits, naming conventions, or internal security rules to follow?', purpose: 'Smooths enterprise or agency handoff.' },
+          { id: 'q24', num: 24, category: 'Timeline', question: 'What is your hard launch date, and is it tied to a promo, event, or ad spend?', purpose: 'Verifies true urgency vs. flexible preference.' },
+          { id: 'q25', num: 25, category: 'Timeline', question: 'Who is the single final decision-maker reviewing drafts, and how fast can they reply?', purpose: 'Avoids committee bottleneck delays.' },
+          { id: 'q26', num: 26, category: 'Timeline', question: 'What is your preferred weekly batch approval day and time window?', purpose: 'Locks predictable retainer rhythm.' },
+          { id: 'q27', num: 27, category: 'Timeline', question: 'Are there any upcoming team holidays, launches, or blackout dates during this sprint?', purpose: 'Maps realistic milestone dates.' },
+          { id: 'q28', num: 28, category: 'Timeline', question: 'If we need a faster turnaround than standard, are you open to our rush sprint option?', purpose: 'Introduces rush pricing cleanly.' },
+          { id: 'q29', num: 29, category: 'Budget', question: 'What budget range have you allocated for this project or monthly retainer?', purpose: 'Qualifies scope alignment before deep quoting.' },
+          { id: 'q30', num: 30, category: 'Budget', question: 'Do you prefer a single project fee or a 3-tier Good/Better/Best option?', purpose: 'Opens higher-ticket tier upsells.' },
+          { id: 'q31', num: 31, category: 'Budget', question: 'If this sprint hits your goal, are you looking for ongoing monthly support afterward?', purpose: 'Seeds retainer conversion on Day 1.' },
+          { id: 'q32', num: 32, category: 'Budget', question: 'Which payment method works best for your deposit (Bank/GCash, Wise, PayPal, Card)?', purpose: 'Removes checkout friction and surfaces fee buffer.' },
+          { id: 'q33', num: 33, category: 'Budget', question: 'Do you require an official invoice, TIN/tax receipt, or signed NDA prior to kickoff?', purpose: 'Prevents finance-team delays at payment time.' }
+        ];
+
+        const BUSINESS_VAULT_IDEAS = [
+          { id: 'bv1', num: 1, category: 'Templates & Digital Products', title: 'Sell Niche Brief & Notion Packs on Ko-fi / Gumroad', summary: 'Package your best 5 industry brief presets + Notion client portal template into a ₱229–$12 starter pack for beginner freelancers.', firstStep: 'Export your refined JSON preset + Notion Markdown and bundle with a 5-min Loom setup video.', revenueAngle: 'Passive digital product income from your TikTok bio link.', pro: false },
+          { id: 'bv2', num: 2, category: 'Retainer Upgrades', title: 'The "Sprint-to-Retainer" Bridge Offer', summary: 'Pitch every one-off Reel or Design client a discounted 3-month maintenance retainer right inside the final handoff message.', firstStep: 'Use Power Tool #12 to generate a tailored 3-tier monthly retainer follow-up before closing the ticket.', revenueAngle: 'Turns a ₱12k one-off project into ₱20k/mo recurring revenue.', pro: true },
+          { id: 'bv3', num: 3, category: 'Pricing & Packaging', title: '3-Tier Good / Better / Best Quote Menu', summary: 'Stop sending single take-it-or-leave-it quotes. Offer Core, Growth (most popular), and VIP Priority tiers.', firstStep: 'Run Power Tool #19 on your current brief to generate 3 instant options.', revenueAngle: 'Increases average order value by 25%–45%.', pro: false },
+          { id: 'bv4', num: 4, category: 'Agency Partnerships', title: 'White-Label Overflow Partner for Boutique Agencies', summary: 'Partner with busy social or web agencies as their overflow editing/design pod using clean subcontractor briefs.', firstStep: 'Use Power Tool #22 to strip pricing and deliver agency-ready internal briefs.', revenueAngle: 'Steady B2B project flow without spending time on cold outreach.', pro: true },
+          { id: 'bv5', num: 5, category: 'Lead Gen & Content', title: 'TikTok "Scope Teardown" Short-Form Series', summary: 'Record 30s screen-recordings showing how you protect your freelance boundaries using HandleVault briefs.', firstStep: 'Show Mochi + the Scope Risk Meter catching a 0%-deposit red flag in a quick Reel.', revenueAngle: 'Attracts respectful higher-budget clients & Ko-fi template buyers.', pro: false },
+          { id: 'bv6', num: 6, category: 'Pricing & Packaging', title: '48-Hour "Audit + Roadmap" Paid Discovery Product', summary: 'Instead of free 1-hour strategy calls, sell a low-friction paid brand/channel/UX audit credited toward the full build.', firstStep: 'Load Mode 5 (Custom Brief) with a 1-page Audit Deliverable + 15-min Loom.', revenueAngle: 'Eliminates tire-kickers and gets you paid to scope projects.', pro: false },
+          { id: 'bv7', num: 7, category: 'Templates & Digital Products', title: 'Industry-Specific Intake Question Packs', summary: 'Curate niche intake packs (e.g., "Dental Clinic SMM Intake", "Shopify Brand Kit Intake") as micro-products.', firstStep: 'Select 10 niche questions in HandleVault Tab 4 and pair with a Canva cover.', revenueAngle: 'Low-ticket $4–$9 impulse buys that grow your email list.', pro: false },
+          { id: 'bv8', num: 8, category: 'Retainer Upgrades', title: 'Quarterly "Content Refresh" Mini-Retainer', summary: 'For web or brand clients who don’t need monthly work, pitch a quarterly 4-hour seasonal refresh block.', firstStep: 'Add a quarterly check-in date to your client handoff checklist.', revenueAngle: 'Predictable recurring cashflow every 90 days.', pro: true },
+          { id: 'bv9', num: 9, category: 'Agency Partnerships', title: 'Editor + Copywriter Co-Op Bundle', summary: 'Team up with a complementary freelancer (e.g., Video Editor + Scriptwriter) to pitch a turnkey "Done-For-You" bundle.', firstStep: 'Split deliverables clearly in the Left Panel and add a 15% referral margin.', revenueAngle: 'Doubles ticket size while sharing production workload.', pro: true },
+          { id: 'bv10', num: 10, category: 'Pricing & Packaging', title: 'Paid Ads & Whitelisting Licensing Upsell', summary: 'Separate organic usage from paid ad usage. Charge +25%–50% when clients boost your creative with ad spend.', firstStep: 'Activate Clause #27 and run Power Tool #9 Licensing Selector.', revenueAngle: 'Monetizes high-ROI commercial usage without extra labor.', pro: false },
+          { id: 'bv11', num: 11, category: 'Pricing & Packaging', title: 'VIP Rush-Lane Weekend Slot', summary: 'Keep Fridays open as a dedicated "48-Hour Rush Sprint" slot sold at +35%–50% premium.', firstStep: 'Toggle Rush Turnaround ON and publish 1 rush slot/week on your socials.', revenueAngle: 'Captures urgent founders willing to pay for speed.', pro: false },
+          { id: 'bv12', num: 12, category: 'Retainer Upgrades', title: '10-Hour Monthly "Creative Bank" Pass', summary: 'Sell pre-paid 10-hour design/VA support blocks with a strict "use it or lose it" monthly expiry.', firstStep: 'Use Mode 3 (Social & VA) and activate Clause #19 (No Rollover).', revenueAngle: 'Upfront 100% deposit cashflow on the 1st of every month.', pro: true },
+          { id: 'bv13', num: 13, category: 'Templates & Digital Products', title: 'Creator DM Negotiation Swipe File', summary: 'Bundle your polite boundary scripts (rush fees, extra revisions, late payments) into a PDF/Notion swipe file.', firstStep: 'Compile outputs from Power Tools #10, #13, #14, and #25.', revenueAngle: 'High-demand helper for Filipino & global VA/creator communities.', pro: true },
+          { id: 'bv14', num: 14, category: 'Lead Gen & Content', title: 'Free Brief Checkup Lead Magnet', summary: 'Offer free 5-minute DM brief critiques to creators, driving traffic to your consulting or retainer offers.', firstStep: 'Share your HandleVault intake link in pinned TikTok/IG comments.', revenueAngle: 'High-trust inbound leads with zero hard selling.', pro: false },
+          { id: 'bv15', num: 15, category: 'Agency Partnerships', title: 'Photographer / Videographer Editing Back-End', summary: 'Pitch local wedding, event, or product shooters to become their fast-turnaround post-production editor.', firstStep: 'Set up Mode 1 with standardized 72-hour turnaround & raw-link intake.', revenueAngle: 'Recurring multi-project volume from 1–2 shooter partners.', pro: true },
+          { id: 'bv16', num: 16, category: 'Pricing & Packaging', title: 'Source File / Editable Canva Buyout Add-On', summary: 'Deliver flat exports by default, and offer editable Canva/Figma/Premiere files as a clean +30% add-on.', firstStep: 'Keep Clause #4 active and list editable source files as an optional add-on.', revenueAngle: 'Boosts project revenue by 20%–30% on ~40% of clients.', pro: false },
+          { id: 'bv17', num: 17, category: 'Retainer Upgrades', title: 'Trial Sprint -> 6-Month Commitment Discount', summary: 'Charge full rate for Month 1 trial sprint, then offer a 10% loyalty lock-in if they commit to 3–6 months.', firstStep: 'Note the Month 2 loyalty rate inside your Clean Brief footer.', revenueAngle: 'Lowers client hesitation while locking long-term retention.', pro: true },
+          { id: 'bv18', num: 18, category: 'Lead Gen & Content', title: 'Before & After Case Study Carousel Funnel', summary: 'Turn every finished brief into a 5-slide carousel: Client Problem -> Brief Scope -> Execution -> Result.', firstStep: 'Ask for testimonial + metric 48 hours post-handoff using Power Tool #21.', revenueAngle: 'Compounding inbound proof that justifies higher rates.', pro: false },
+          { id: 'bv19', num: 19, category: 'Templates & Digital Products', title: 'Niche Freelancer Starter Kit on Payhip / Ko-fi', summary: 'Sell localized PHP/USD pricing calculators + brief templates tailored for beginner PH VAs and editors.', firstStep: 'Include curated 3-tier pricing benchmarks alongside HandleVault JSON presets.', revenueAngle: 'Accessible local creator monetization via GCash/PayMaya/Ko-fi.', pro: true },
+          { id: 'bv20', num: 20, category: 'Agency Partnerships', title: 'Web Dev + SEO Launch Referral Swap', summary: 'Partner with an SEO specialist or copywriter: refer web clients to them, and receive landing-page leads back.', firstStep: 'Agree on a 10%–15% clean referral commission or reciprocal handoff.', revenueAngle: 'Zero-CAC client acquisition channel.', pro: true },
+          { id: 'bv21', num: 21, category: 'Pricing & Packaging', title: 'Batch Video Hook Testing Pack (1 Body + 3 Hooks)', summary: 'Instead of 1 edit, sell "1 Core Video + 3 Alternate Opening Hooks" for ad testing at 1.6x price.', firstStep: 'Add "Alternate 3-Second Hook Variations (x3)" as a deliverable row.', revenueAngle: 'Minimal extra editing time for significantly higher value.', pro: true },
+          { id: 'bv22', num: 22, category: 'Retainer Upgrades', title: 'Launch-Day Concierge Monitoring Add-On', summary: 'Offer live Slack/Messenger priority support during a client’s product drop or promo weekend for a flat fee.', firstStep: 'Quote a 48-hour Launch Shield add-on inside Mode 4 or Mode 3.', revenueAngle: 'High-margin peace-of-mind service for course & e-com founders.', pro: true },
+          { id: 'bv23', num: 23, category: 'Lead Gen & Content', title: 'Cold-Lead "Mini-Mockup" Reactivation Loop', summary: 'Follow up with ghosted leads 30 days later with a fresh 3-line DM brief & 1 quick creative suggestion.', firstStep: 'Use Power Tool #30 to craft a zero-pressure reactivation note.', revenueAngle: 'Recovers 15%–20% of stalled proposals.', pro: false },
+          { id: 'bv24', num: 24, category: 'Templates & Digital Products', title: 'Client Onboarding Portal Notion Template', summary: 'Pair HandleVault’s Notion Markdown output with a clean Notion dashboard (Links, Invoices, Feedback Log) and sell it.', firstStep: 'Design 1 clean Notion workspace and link it with HandleVault Tab 2.', revenueAngle: 'Turns your internal ops system into a $12–$24 product.', pro: true },
+          { id: 'bv25', num: 25, category: 'Agency Partnerships', title: 'Creator Manager / Talent Agency Roster Deal', summary: 'Pitch talent managers representing 5–15 influencers for standardized monthly Reel editing across their roster.', firstStep: 'Build a standardized Mode 1 brief with per-reel volume pricing.', revenueAngle: 'Multi-channel volume from a single decision maker.', pro: true },
+          { id: 'bv26', num: 26, category: 'Pricing & Packaging', title: 'Multi-Platform Repurposing Multiplier', summary: 'Upsell long-form podcast/YouTube clients on extracting 8 Shorts + 4 Quote Cards + 1 Newsletter summary.', firstStep: 'Combine Mode 1 + Mode 2 deliverables in one Custom Brief.', revenueAngle: 'Doubles contract value from content clients already recorded.', pro: true },
+          { id: 'bv27', num: 27, category: 'Retainer Upgrades', title: 'Annual Pre-Pay Bonus (Pay 10 Months, Get 12)', summary: 'Offer trusted retainer clients 2 bonus months when pre-paying annually or 1 free week for quarterly upfront.', firstStep: 'Add an annual pre-pay callout at the bottom of your retainer brief.', revenueAngle: 'Instant lump-sum capital for gear, software, or savings.', pro: true },
+          { id: 'bv28', num: 28, category: 'Lead Gen & Content', title: 'Transparent "How Much I Charge" Breakdown Video', summary: 'Walk viewers through a real anonymized HandleVault brief showing exact deliverables and why boundaries matter.', firstStep: 'Load sample data, toggle Dark/Light mode, and record a 45s screen walkthrough.', revenueAngle: 'Pre-qualifies leads so price shoppers self-filter out.', pro: false },
+          { id: 'bv29', num: 29, category: 'Templates & Digital Products', title: 'Ko-fi Membership Tier for Weekly Brief Clinics', summary: 'Run a Ko-fi supporter tier offering monthly live brief reviews, pricing teardowns, and custom JSON preset drops.', firstStep: 'Customize your Ko-fi promo bar link at the bottom of HandleVault.', revenueAngle: 'Predictable community support alongside client work.', pro: true },
+          { id: 'bv30', num: 30, category: 'Agency Partnerships', title: 'Startup Accelerator / Cohort Partner Perks', summary: 'Offer local startup incubators or creator cohorts a 15% cohort perk on Brand Kits or Landing Pages.', firstStep: 'Save a dedicated Cohort Launch JSON preset with 5-day turnaround.', revenueAngle: 'Instant credibility and batches of funded early-stage clients.', pro: true },
+          { id: 'bv31', num: 31, category: 'Pricing & Packaging', title: 'Anchor Pricing Against Full-Time Hire Cost', summary: 'Frame a ₱25k–₱40k/mo retainer against the cost of hiring, training, and managing a full-time in-house specialist.', firstStep: 'Run Power Tool #29 Value Anchor Calculator before pitching.', revenueAngle: 'Makes professional freelance retainers feel like an obvious bargain.', pro: true },
+          { id: 'bv32', num: 32, category: 'Retainer Upgrades', title: 'Analytics + Strategy Monthly Review Call Upsell', summary: 'Upgrade "execution-only" VA/SMM clients by adding a monthly metrics deck + strategy pivot roadmap.', firstStep: 'Include "End-of-Month Performance Summary" at +20% retainer tier.', revenueAngle: 'Elevates you from replaceable task-doer to strategic partner.', pro: true },
+          { id: 'bv33', num: 33, category: 'Lead Gen & Content', title: 'Partner Affiliate Stack in Your Handoff Guide', summary: 'Include honest affiliate links (hosting, Canva, Loom, Notion, Wise) inside your Client Handoff Guide.', firstStep: 'Add recommended tool setup links to your final handoff checklist.', revenueAngle: 'Passive recurring SaaS commissions on tools clients already need.', pro: true }
+        ];
+
+        const POWER_TOOLS = [
+          { id: 'pt1', num: 1, category: 'Risk & Scope', title: 'Scope-Creep Simulator', desc: 'Test adding extra client requests and see real price + deadline impact.' },
+          { id: 'pt2', num: 2, category: 'Risk & Scope', title: 'Client Red-Flag Score Analyzer', desc: 'Audit 8 common warning signs and get exact mitigation actions.' },
+          { id: 'pt3', num: 3, category: 'Timeline & Ops', title: 'Smart Milestone Splitter', desc: 'Auto-splits Kickoff -> Deadline into Phase 1, 2, and 3 dates & payments.' },
+          { id: 'pt4', num: 4, category: 'Strategy & AI', title: 'AI Prompt Synthesizer', desc: 'Turns your filled brief into a clean structured prompt for AI assistants.' },
+          { id: 'pt5', num: 5, category: 'Pricing & Finance', title: 'Instant Pricing Sanity Checker', desc: 'Checks true hourly rate against estimated hours and target minimum.' },
+          { id: 'pt6', num: 6, category: 'Risk & Scope', title: 'Contract Clause Assembler', desc: 'Assembles a clean short-form agreement summary from your active brief.' },
+          { id: 'pt7', num: 7, category: 'Client Comms', title: 'Client Onboarding Email Generator', desc: 'Generates a warm kickoff email with payment, asset, and comms steps.' },
+          { id: 'pt8', num: 8, category: 'Pricing & Finance', title: 'Kill-Fee Calculator', desc: 'Computes exact stage-based cancellation payout (25%–75%).' },
+          { id: 'pt9', num: 9, category: 'Pricing & Finance', title: 'Licensing & Usage Rights Selector', desc: 'Calculates organic vs. paid ads vs. perpetual buyout fee multiplier.' },
+          { id: 'pt10', num: 10, category: 'Client Comms', title: 'Revision Overage Quote Generator', desc: 'Polite script quoting extra revision rounds beyond the agreed cap.' },
+          { id: 'pt11', num: 11, category: 'Timeline & Ops', title: 'Late Feedback Shift Notice', desc: 'Calculates new delivery date when client feedback is delayed by N days.' },
+          { id: 'pt12', num: 12, category: 'Strategy & AI', title: 'Retainer Conversion Pitch Builder', desc: 'Turns your current one-off project into a 3-month retainer offer.', pro: true },
+          { id: 'pt13', num: 13, category: 'Client Comms', title: 'Rush Turnaround Justification Script', desc: 'Friendly message explaining why urgent turnarounds carry a rush surcharge.' },
+          { id: 'pt14', num: 14, category: 'Client Comms', title: 'Payment Reminder Sequence', desc: '3 escalating polite invoice follow-ups: Gentle, Firm, and Final Pause.' },
+          { id: 'pt15', num: 15, category: 'Timeline & Ops', title: 'Asset Handoff & File Naming Matrix', desc: 'Builds clean folder tree & filename rules for organized delivery.' },
+          { id: 'pt16', num: 16, category: 'Strategy & AI', title: 'Discovery Call Agenda Builder', desc: 'Creates a timed 15-min or 30-min call agenda tailored to this brief.' },
+          { id: 'pt17', num: 17, category: 'Strategy & AI', title: 'Creative Peg Breakdown Translator', desc: 'Converts reference links into concrete pacing, color, and copy notes.' },
+          { id: 'pt18', num: 18, category: 'Pricing & Finance', title: 'Break-Even & Net Profit Calculator', desc: 'Subtracts software, subcontractor, and payment fees for true net margin.' },
+          { id: 'pt19', num: 19, category: 'Pricing & Finance', title: 'Multi-Tier Package Upgrader', desc: 'Generates Good / Better / Best pricing tiers anchored to your brief.' },
+          { id: 'pt20', num: 20, category: 'Client Comms', title: 'Feedback Consolidation Template', desc: 'Structured form to stop scattered Messenger/Viber voice notes.' },
+          { id: 'pt21', num: 21, category: 'Client Comms', title: 'Testimonial & Case Study Script', desc: 'Post-handoff ask designed to get specific, metric-backed quotes.' },
+          { id: 'pt22', num: 22, category: 'Timeline & Ops', title: 'Subcontractor / Editor Handoff Brief', desc: 'Strips client pricing and outputs a clean internal production brief.', pro: true },
+          { id: 'pt23', num: 23, category: 'Timeline & Ops', title: 'Timezone Overlap Window Finder', desc: 'Finds overlapping async/live hours across PH, US, EU, and AU.' },
+          { id: 'pt24', num: 24, category: 'Pricing & Finance', title: 'Deposit Invoice Line-Item Formatter', desc: 'Generates itemized invoice lines ready for Wave, Stripe, or Notion.' },
+          { id: 'pt25', num: 25, category: 'Risk & Scope', title: 'Scope Change Order Generator', desc: 'Turns mid-project extra asks into a clean priced Add-On quote.', pro: true },
+          { id: 'pt26', num: 26, category: 'Risk & Scope', title: 'Portfolio Permission & NDA Check', desc: 'Drafts clear portfolio display vs. white-label NDA terms.', pro: true },
+          { id: 'pt27', num: 27, category: 'Timeline & Ops', title: 'Platform Export Spec Sheet', desc: 'Outputs exact resolution, codec, bleed, and safe-zone specs by platform.' },
+          { id: 'pt28', num: 28, category: 'Risk & Scope', title: 'Client Readiness Gatekeeper', desc: 'Pre-kickoff checklist verifying deposit, assets, and decision-maker.' },
+          { id: 'pt29', num: 29, category: 'Pricing & Finance', title: 'Value-Based Pricing Anchor', desc: 'Frames your project fee against client ROI and full-time hire cost.', pro: true },
+          { id: 'pt30', num: 30, category: 'Client Comms', title: 'Cold-Lead Reactivation Script', desc: 'Zero-pressure 30-day check-in for leads who went quiet after quoting.' },
+          { id: 'pt31', num: 31, category: 'Timeline & Ops', title: 'Content Batching Time-Block Plan', desc: 'Maps your brief deliverables into focused weekly production blocks.' },
+          { id: 'pt32', num: 32, category: 'Risk & Scope', title: 'Refund & Dispute Shield Audit', desc: 'Verifies paper-trail readiness to prevent chargebacks or disputes.' },
+          { id: 'pt33', num: 33, category: 'Strategy & AI', title: 'Shareable Brief Link Packager', desc: 'Creates a portable URL hash snapshot + copyable client summary note.' }
+        ];
 
         /* ==================================================================
            INTERACTIVE 33 POWER TOOLS ENGINE

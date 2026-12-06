@@ -1,0 +1,29 @@
+# Dependencies & build output
+node_modules/
+build/
+dist/
+coverage/
+
+# OS & system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editor & IDE temporary files
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Local test notes, backups & drafts
+*.bak
+*.tmp
+*.log
+local-notes.*
+draft-*
+
+# Environment / local secrets
+.env
+.env.*
+!.env.example
