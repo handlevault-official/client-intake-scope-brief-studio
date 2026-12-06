@@ -1,0 +1,1943 @@
+
+        /* ==================================================================
+           INTERACTIVE 33 POWER TOOLS ENGINE
+           ================================================================== */
+        const LOCK_ICON_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>';
+
+        const toolLocalState = {
+          simExtraItems: 2,
+          simExtraDays: 3,
+          simExtraRevs: 1,
+          redFlags: { noDeposit: false, urgentNoRush: false, committee: false, noRefs: false, unlimitedRevs: false, vagueGoal: false, noContract: false, discountAsk: false },
+          estHours: 14,
+          minHourly: 800,
+          killStage: 50,
+          licenseTier: 'organic',
+          delayDays: 3,
+          retainerMonths: 3,
+          retainerDiscount: 10,
+          reminderTone: 'gentle',
+          agendaLen: '15',
+          pegFocus: 'pacing',
+          subCost: 2000,
+          softCost: 500,
+          feePct: 4.4,
+          changeTitle: 'Additional Hook Variation & Caption Cut',
+          changePrice: 2500,
+          changeDays: 2,
+          tzA: 8,
+          tzB: -5,
+          platformSpec: 'tiktok',
+          ndaMode: 'portfolio-allowed',
+          roiLeads: 20,
+          roiTicket: 3500
+        };
+
+        function addDaysStr(dateStr, days) {
+          const base = dateStr ? new Date(dateStr + 'T00:00:00') : new Date();
+          if (Number.isNaN(base.getTime())) return 'TBD';
+          base.setDate(base.getDate() + Number(days || 0));
+          return base.toISOString().slice(0, 10);
+        }
+
+        function renderPowerToolStageData(toolId, st, computed) {
+          const tool = POWER_TOOLS.find(t => t.id === toolId) || POWER_TOOLS[0];
+          const sym = computed.currencySymbol;
+          const fmt = (n) => `${sym}${Math.round(Number(n) || 0).toLocaleString()}`;
+          const client = st.clientName || 'Client';
+          const brand = st.brandHandle || 'Client Brand';
+          const project = st.projectTitle || 'Creative Project';
+
+          let controlsHtml = '';
+          let outputText = '';
+          let applyAction = null;
+
+          switch (tool.id) {
+            case 'pt1': {
+              const unitAdd = Math.max(500, Math.round(computed.finalTotal * 0.15));
+              const addedCost = toolLocalState.simExtraItems * unitAdd + toolLocalState.simExtraRevs * (Number(st.extraRevisionRate) || 1000);
+              const newTotal = computed.finalTotal + addedCost;
+              const newDeadline = addDaysStr(st.deadlineDate, toolLocalState.simExtraDays);
+              controlsHtml = `
+                <div class="form-grid-3">
+                  <div class="field"><label>Extra Deliverables Requested</label><input class="input" type="number" min="0" max="20" data-pt="simExtraItems" value="${toolLocalState.simExtraItems}"></div>
+                  <div class="field"><label>Extra Revisions Asked</label><input class="input" type="number" min="0" max="10" data-pt="simExtraRevs" value="${toolLocalState.simExtraRevs}"></div>
+                  <div class="field"><label>Production Days Added</label><input class="input" type="number" min="0" max="30" data-pt="simExtraDays" value="${toolLocalState.simExtraDays}"></div>
+                </div>`;
+              outputText = `SCOPE-CREEP IMPACT SIMULATION — ${project}\nOriginal Quoted Total: ${fmt(computed.finalTotal)} (Deadline: ${st.deadlineDate || 'TBD'})\nSimulated Unpriced Additions: +${toolLocalState.simExtraItems} deliverable(s), +${toolLocalState.simExtraRevs} extra revision(s)\nUnbilled Value Leak Prevented: ${fmt(addedCost)}\nRecommended Updated Quote: ${fmt(newTotal)}\nRecommended Updated Deadline: ${newDeadline}`;
+              break;
+            }
+            case 'pt2': {
+              const checks = [
+                ['noDeposit', 'Client refuses upfront deposit'],
+                ['urgentNoRush', 'Wants <48h turnaround with zero rush fee'],
+                ['committee', 'Multiple unaligned reviewers / no single approver'],
+                ['noRefs', 'Refuses to share pegs or says "surprise me"'],
+                ['unlimitedRevs', 'Asks for "unlimited revisions until happy"'],
+                ['vagueGoal', 'No clear goal or success metric'],
+                ['noContract', 'Objects to written scope summary'],
+                ['discountAsk', 'Pressures for deep discount before kickoff']
+              ];
+              const count = Object.values(toolLocalState.redFlags).filter(Boolean).length;
+              const verdict = count === 0 ? 'GREEN (Healthy Lead)' : count <= 2 ? 'AMBER (Enforce Deposit & Revision Cap)' : 'HIGH RISK (Require 100% Upfront or Pass)';
+              controlsHtml = `<div class="form-grid-2">${checks.map(([k, lbl]) => `
+                <label style="display:flex; align-items:center; gap:8px; padding:8px 10px; background:var(--surface-2); border:1px solid var(--border); border-radius:var(--radius-sm); font-size:0.82rem; cursor:pointer;">
+                  <input type="checkbox" data-pt-flag="${k}" ${toolLocalState.redFlags[k] ? 'checked' : ''}><span>${lbl}</span>
+                </label>`).join('')}</div>`;
+              outputText = `CLIENT RED-FLAG AUDIT — ${client} (${brand})\nDetected Flags: ${count} / 8\nVerdict: ${verdict}\n\nAction Plan:\n1. Require ${count >= 3 ? '100%' : st.depositPct + '%'} deposit before opening project folder.\n2. Lock revisions at ${st.revisions} consolidated rounds (${fmt(st.extraRevisionRate)}/extra).\n3. Confirm single approver + asset arrival triggers timeline.`;
+              break;
+            }
+            case 'pt3': {
+              const start = st.kickoffDate ? new Date(st.kickoffDate + 'T00:00:00') : new Date();
+              const endStr = st.deadlineDate || addDaysStr(start.toISOString().slice(0, 10), 10);
+              const endD = new Date(endStr + 'T00:00:00');
+              const span = Math.max(3, Math.round((endD - start) / 86400000));
+              const p1 = addDaysStr(start.toISOString().slice(0, 10), Math.max(1, Math.round(span * 0.25)));
+              const p2 = addDaysStr(start.toISOString().slice(0, 10), Math.max(2, Math.round(span * 0.7)));
+              const p3 = endD.toISOString().slice(0, 10);
+              outputText = `SMART 3-PHASE MILESTONE PLAN (${span} Days)\nPhase 1 — Kickoff & Assets (${start.toISOString().slice(0, 10)} -> ${p1})\n• Deposit Cleared: ${fmt(computed.depositAmount)} (${st.depositPct}%)\n• Client supplies pegs, copy & raw assets\n\nPhase 2 — Core Production & Draft 1 (${p1} -> ${p2})\n• First full draft delivered for consolidated Round 1 review\n\nPhase 3 — Revisions & Final Handoff (${p2} -> ${p3})\n• Final polish within ${st.revisions} included rounds\n• Balance Due (${fmt(computed.balanceAmount)}) prior to clean export release`;
+              break;
+            }
+            case 'pt4': {
+              const delivs = st.deliverables.map(d => `- ${d.qty}x ${d.title} (${d.spec || 'Standard spec'})`).join('\n');
+              outputText = `Role: Act as a senior creative strategist & production lead.\nProject: ${project} for ${client} (${brand})\nPrimary Goal: ${st.primaryGoal}\nTarget Audience: ${st.targetAudience}\nDeliverables:\n${delivs}\nIncluded Scope:\n${st.included.filter(i => i.active).map(i => `- ${i.text}`).join('\n')}\nConstraints / Out of Scope:\n${st.outOfScope.filter(o => o.active).map(o => `- ${o.text}`).join('\n')}\n\nTask: Generate a 3-step production execution plan, creative hook ideas, and a QA checklist aligned strictly to this brief.`;
+              break;
+            }
+            case 'pt5': {
+              const hours = Math.max(1, Number(toolLocalState.estHours) || 1);
+              const eff = Math.round(computed.finalTotal / hours);
+              const minH = Number(toolLocalState.minHourly) || 500;
+              const status = eff >= minH ? 'HEALTHY MARGIN' : `UNDERPRICED BY ${fmt((minH - eff) * hours)} total`;
+              controlsHtml = `
+                <div class="form-grid-2">
+                  <div class="field"><label>Estimated Total Hours (incl. revisions)</label><input class="input" type="number" min="1" max="300" data-pt="estHours" value="${hours}"></div>
+                  <div class="field"><label>Target Minimum Hourly Rate (${sym})</label><input class="input" type="number" min="50" step="50" data-pt="minHourly" value="${minH}"></div>
+                </div>`;
+              outputText = `PRICING SANITY CHECK\nQuoted Total: ${fmt(computed.finalTotal)}\nEstimated Effort: ${hours} hours\nEffective Hourly Rate: ${fmt(eff)} / hr\nTarget Minimum: ${fmt(minH)} / hr\nStatus: ${status}\nSuggested Fair Quote at Target Rate: ${fmt(minH * hours)}`;
+              break;
+            }
+            case 'pt6': {
+              const clausesText = computed.activeClauses.map((c, idx) => `${idx + 1}. ${c.title}: ${c.text}`).join('\n');
+              outputText = `SHORT-FORM SERVICE AGREEMENT SUMMARY\nBetween: Studio / Freelancer & ${client} (${brand})\nProject: ${project}\nFee: ${fmt(computed.finalTotal)} (${st.depositPct}% deposit ${fmt(computed.depositAmount)} upfront; ${fmt(computed.balanceAmount)} on delivery)\nTimeline: ${st.kickoffDate || 'Upon deposit'} to ${st.deadlineDate || 'TBD'}\nRevisions: ${st.revisions} consolidated rounds (${fmt(st.extraRevisionRate)}/extra)\n\nTerms & Guardrails:\n${clausesText || '1. Deposit required prior to kickoff.\n2. Out-of-scope additions require a Change Order.'}\n\nClient Approval: Reply "APPROVED" with deposit proof to lock start date.`;
+              break;
+            }
+            case 'pt7': {
+              outputText = `Subject: Kickoff & Next Steps — ${project}\n\nHi ${client},\n\nExcited to get started on ${project} for ${brand}!\n\nTo lock in our kickoff date (${st.kickoffDate || 'this week'}) and target delivery (${st.deadlineDate || 'per schedule'}), please complete these 3 quick steps:\n\n1. Scope Review: Confirm the attached brief (${st.deliverables.length} deliverables, ${st.revisions} revision rounds).\n2. Deposit Settlement: ${fmt(computed.depositAmount)} (${st.depositPct}% of ${fmt(computed.finalTotal)}).\n3. Assets & Pegs: Drop your logos, raw files, and reference links in our shared folder.\n\nOnce steps 2 & 3 are in, production starts right away!\n\nBest,\n[Your Name]`;
+              break;
+            }
+            case 'pt8': {
+              const pct = Number(toolLocalState.killStage) || 50;
+              const killFee = Math.round(computed.finalTotal * (pct / 100));
+              const nonRefundable = Math.max(computed.depositAmount, killFee);
+              controlsHtml = `
+                <div class="field"><label>Cancellation Stage</label>
+                  <select class="select" data-pt="killStage">
+                    <option value="25" ${pct === 25 ? 'selected' : ''}>Before Draft 1 (25% Admin & Slot Kill Fee)</option>
+                    <option value="50" ${pct === 50 ? 'selected' : ''}>After Draft 1 Delivered (50% Kill Fee)</option>
+                    <option value="75" ${pct === 75 ? 'selected' : ''}>During Final Revisions (75% Kill Fee)</option>
+                  </select>
+                </div>`;
+              outputText = `KILL-FEE CALCULATION — ${project}\nTotal Project Value: ${fmt(computed.finalTotal)}\nDeposit Paid: ${fmt(computed.depositAmount)}\nCancellation Stage Rate: ${pct}%\nKill-Fee Due: ${fmt(nonRefundable)}\nAdditional Balance Owed (beyond deposit): ${fmt(Math.max(0, nonRefundable - computed.depositAmount))}`;
+              break;
+            }
+            case 'pt9': {
+              const mult = toolLocalState.licenseTier === 'ads' ? 1.35 : toolLocalState.licenseTier === 'buyout' ? 1.75 : 1.0;
+              const adjusted = Math.round(computed.finalTotal * mult);
+              controlsHtml = `
+                <div class="field"><label>Usage & Licensing Tier</label>
+                  <select class="select" data-pt="licenseTier">
+                    <option value="organic" ${toolLocalState.licenseTier === 'organic' ? 'selected' : ''}>Standard Organic Social / Web (1.0x)</option>
+                    <option value="ads" ${toolLocalState.licenseTier === 'ads' ? 'selected' : ''}>Paid Media / Ad Whitelisting Rights (1.35x)</option>
+                    <option value="buyout" ${toolLocalState.licenseTier === 'buyout' ? 'selected' : ''}>Full Perpetual Buyout + Source Files (1.75x)</option>
+                  </select>
+                </div>`;
+              outputText = `LICENSING & USAGE RIGHTS QUOTE\nBase Scope Total: ${fmt(computed.finalTotal)}\nSelected License: ${toolLocalState.licenseTier.toUpperCase()} (${mult}x)\nLicense-Adjusted Total: ${fmt(adjusted)}\nDifference: +${fmt(adjusted - computed.finalTotal)}`;
+              break;
+            }
+            case 'pt10': {
+              outputText = `Hi ${client}! Quick update — we've completed all ${st.revisions} included revision rounds from our brief. Happy to apply these extra tweaks right away as an additional revision round at our agreed rate of ${fmt(st.extraRevisionRate)}/round. Let me know if you'd like me to proceed and add it to the final balance!`;
+              break;
+            }
+            case 'pt11': {
+              const d = Number(toolLocalState.delayDays) || 1;
+              const shifted = addDaysStr(st.deadlineDate, d);
+              controlsHtml = `<div class="field"><label>Client Feedback / Asset Delay (Days)</label><input class="input" type="number" min="1" max="30" data-pt="delayDays" value="${d}"></div>`;
+              outputText = `TIMELINE SHIFT NOTICE\nHi ${client}, since feedback/assets arrived ${d} day(s) after our scheduled checkpoint, our final delivery date shifts 1-for-1 from ${st.deadlineDate || 'original date'} to ${shifted} so we keep quality intact. Thank you!`;
+              break;
+            }
+            case 'pt12': {
+              const months = Number(toolLocalState.retainerMonths) || 3;
+              const disc = Number(toolLocalState.retainerDiscount) || 10;
+              const monthly = Math.round(computed.finalTotal * (1 - disc / 100));
+              controlsHtml = `
+                <div class="form-grid-2">
+                  <div class="field"><label>Commitment Length (Months)</label><input class="input" type="number" min="2" max="12" data-pt="retainerMonths" value="${months}"></div>
+                  <div class="field"><label>Loyalty Discount (%)</label><input class="input" type="number" min="0" max="25" data-pt="retainerDiscount" value="${disc}"></div>
+                </div>`;
+              outputText = `Hi ${client}! Loved shipping ${project} for ${brand}. If you'd like to keep this momentum every month without re-scoping from scratch, here is a ${months}-month retainer option:\n• Monthly Scope: Same core deliverables as this sprint\n• Retainer Rate: ${fmt(monthly)}/mo (${disc}% off single-sprint pricing)\n• Priority calendar slot + weekly batch turnarounds\nTotal ${months}-Month Value: ${fmt(monthly * months)}`;
+              break;
+            }
+            case 'pt13': {
+              outputText = `Hi ${client}! I can definitely prioritize ${project} on a rush sprint to hit ${st.deadlineDate || 'your target date'}. Because rush slots require clearing other bookings and weekend/after-hours focus, a ${st.rushPct}% rush fee (${fmt(computed.rushAmount)}) applies, bringing the total to ${fmt(computed.finalTotal)}. Deposit of ${fmt(computed.depositAmount)} locks the rush lane today!`;
+              break;
+            }
+            case 'pt14': {
+              const tone = toolLocalState.reminderTone;
+              controlsHtml = `
+                <div class="field"><label>Follow-Up Stage</label>
+                  <select class="select" data-pt="reminderTone">
+                    <option value="gentle" ${tone === 'gentle' ? 'selected' : ''}>1. Gentle Due-Date Check-In</option>
+                    <option value="firm" ${tone === 'firm' ? 'selected' : ''}>2. Firm Overdue Reminder</option>
+                    <option value="final" ${tone === 'final' ? 'selected' : ''}>3. Final 5-Day Production Pause Notice</option>
+                  </select>
+                </div>`;
+              if (tone === 'gentle') {
+                outputText = `Hi ${client}! Friendly reminder that the ${fmt(computed.depositAmount || computed.balanceAmount)} payment for ${project} is queued for today. Let me know once sent so I can keep everything moving on schedule!`;
+              } else if (tone === 'firm') {
+                outputText = `Hi ${client}, following up on the pending balance of ${fmt(computed.balanceAmount || computed.finalTotal)} for ${project}. Please settle this within 48 hours so there's no interruption to our delivery schedule.`;
+              } else {
+                outputText = `Hi ${client}, per our project brief terms, work and final file release for ${project} are temporarily paused until the overdue balance of ${fmt(computed.balanceAmount || computed.finalTotal)} is settled. Happy to resume as soon as payment clears!`;
+              }
+              break;
+            }
+            case 'pt15': {
+              const slug = (brand || 'client').replace(/[^a-z0-9]/gi, '_').toLowerCase();
+              outputText = `HANDOFF FOLDER & FILE NAMING SPEC\n/${slug}_${(st.modeId || 'project')}_final/\n  ├── 01_final_exports/\n  │   ${st.deliverables.map((d, i) => `└── ${slug}_v0${i + 1}_${d.title.toLowerCase().replace(/[^a-z0-9]+/g, '_').slice(0, 24)}.ext`).join('\n  │   ')}\n  ├── 02_thumbnails_and_covers/\n  └── 03_usage_notes_and_links.txt`;
+              break;
+            }
+            case 'pt16': {
+              const mins = toolLocalState.agendaLen;
+              controlsHtml = `<div class="field"><label>Call Length</label><select class="select" data-pt="agendaLen"><option value="15" ${mins === '15' ? 'selected' : ''}>15-Minute Quick Alignment</option><option value="30" ${mins === '30' ? 'selected' : ''}>30-Minute Deep Discovery</option></select></div>`;
+              outputText = `${mins}-MIN DISCOVERY CALL AGENDA — ${brand}\n00–03 min: Goals & primary conversion metric (${st.primaryGoal.slice(0, 60)}...)\n03–${mins === '15' ? '09' : '18'} min: Deliverable breakdown (${st.deliverables.length} items) & reference pegs\n${mins === '15' ? '09–13' : '18–25'} min: Timeline (${st.kickoffDate || 'TBD'} -> ${st.deadlineDate || 'TBD'}) & asset owner\n${mins === '15' ? '13–15' : '25–30'} min: Investment (${fmt(computed.finalTotal)}), ${st.depositPct}% deposit & next steps`;
+              break;
+            }
+            case 'pt17': {
+              controlsHtml = `<div class="field"><label>Breakdown Focus</label><select class="select" data-pt="pegFocus"><option value="pacing" ${toolLocalState.pegFocus === 'pacing' ? 'selected' : ''}>Video Pacing & Hook Style</option><option value="visual" ${toolLocalState.pegFocus === 'visual' ? 'selected' : ''}>Visual Color, Type & Layout</option><option value="copy" ${toolLocalState.pegFocus === 'copy' ? 'selected' : ''}>Messaging Tone & CTA</option></select></div>`;
+              const pegs = st.pegs.length ? st.pegs.join('\n') : 'No reference links added yet';
+              outputText = `CREATIVE PEG TRANSLATION (${toolLocalState.pegFocus.toUpperCase()})\nReferences:\n${pegs}\n\nProduction Directives for ${project}:\n• Keep ${toolLocalState.pegFocus} aligned with ${st.targetAudience || 'core audience'}.\n• Match contrast, rhythm, and hierarchy without copying proprietary brand marks.\n• Confirm peg alignment before Round 1 draft export.`;
+              break;
+            }
+            case 'pt18': {
+              const sub = Number(toolLocalState.subCost) || 0;
+              const soft = Number(toolLocalState.softCost) || 0;
+              const pFee = Math.round(computed.finalTotal * ((Number(toolLocalState.feePct) || 0) / 100));
+              const net = computed.finalTotal - sub - soft - pFee;
+              const margin = computed.finalTotal > 0 ? Math.round((net / computed.finalTotal) * 100) : 0;
+              controlsHtml = `
+                <div class="form-grid-3">
+                  <div class="field"><label>Subcontractor Cost (${sym})</label><input class="input" type="number" min="0" data-pt="subCost" value="${sub}"></div>
+                  <div class="field"><label>Software / Stock Cost (${sym})</label><input class="input" type="number" min="0" data-pt="softCost" value="${soft}"></div>
+                  <div class="field"><label>Payment Fee (%)</label><input class="input" type="number" min="0" step="0.1" data-pt="feePct" value="${toolLocalState.feePct}"></div>
+                </div>`;
+              outputText = `NET PROFIT & MARGIN BREAKDOWN\nGross Brief Total: ${fmt(computed.finalTotal)}\n- Subcontractor: ${fmt(sub)}\n- Software/Stock: ${fmt(soft)}\n- Payment Gateway (${toolLocalState.feePct}%): ${fmt(pFee)}\n= TRUE NET PROFIT: ${fmt(net)} (${margin}% margin)`;
+              break;
+            }
+            case 'pt19': {
+              const t1 = Math.round(computed.finalTotal * 0.75);
+              const t2 = computed.finalTotal;
+              const t3 = Math.round(computed.finalTotal * 1.45);
+              outputText = `3-TIER PACKAGE PROPOSAL — ${brand}\n\n1. CORE (${fmt(t1)}): Essential deliverables, 1 revision round, standard turnaround.\n2. GROWTH — RECOMMENDED (${fmt(t2)}): Full current brief (${st.deliverables.length} deliverables, ${st.revisions} revisions).\n3. VIP PRIORITY (${fmt(t3)}): Full brief + Priority Rush lane + Editable source files + Extra hook/layout variation.`;
+              break;
+            }
+            case 'pt20': {
+              outputText = `CONSOLIDATED FEEDBACK TEMPLATE — ${project}\nHi ${client}! Please drop ALL Round 1 notes in one reply using this format before [Date]:\n\n1. Deliverable Name:\n   - Timestamp / Section:\n   - Exact Change Needed:\n2. Deliverable Name:\n   - Timestamp / Section:\n   - Exact Change Needed:\n\nConfirming this counts as Revision Round 1 of ${st.revisions}.`;
+              break;
+            }
+            case 'pt21': {
+              outputText = `Hi ${client}! So glad ${project} is live for ${brand}. Quick favor — if you enjoyed working together, could you share 2–3 sentences answering:\n1. What problem did you need solved before we started?\n2. How did the brief & turnaround experience feel?\n3. What result or win did you notice after launch?\n\nHappy to tag ${brand} when I feature this case study!`;
+              break;
+            }
+            case 'pt22': {
+              outputText = `INTERNAL PRODUCTION BRIEF (NO CLIENT PRICING)\nProject: ${project}\nBrand: ${brand}\nAudience: ${st.targetAudience}\nDeadline (Internal Buffer -24h): ${addDaysStr(st.deadlineDate, -1)}\nDeliverables:\n${st.deliverables.map(d => `- [ ] ${d.qty}x ${d.title} | ${d.spec}`).join('\n')}\nReference Pegs:\n${st.pegs.join('\n') || '- Ask lead for drive link'}`;
+              break;
+            }
+            case 'pt23': {
+              const a = Number(toolLocalState.tzA);
+              const b = Number(toolLocalState.tzB);
+              const overlaps = [];
+              for (let utc = 0; utc < 24; utc++) {
+                const ha = (utc + a + 24) % 24;
+                const hb = (utc + b + 24) % 24;
+                if (ha >= 9 && ha <= 20 && hb >= 9 && hb <= 20) {
+                  overlaps.push(`${String(ha).padStart(2, '0')}:00 yours = ${String(hb).padStart(2, '0')}:00 client`);
+                }
+              }
+              controlsHtml = `
+                <div class="form-grid-2">
+                  <div class="field"><label>Your UTC Offset</label><input class="input" type="number" min="-12" max="14" data-pt="tzA" value="${a}"></div>
+                  <div class="field"><label>Client UTC Offset</label><input class="input" type="number" min="-12" max="14" data-pt="tzB" value="${b}"></div>
+                </div>`;
+              outputText = `TIMEZONE OVERLAP (9AM–8PM Window)\n${overlaps.length ? overlaps.slice(0, 6).join('\n') : 'Zero direct 9–8 overlap — use strictly async Loom + Notion approvals!'}`;
+              break;
+            }
+            case 'pt24': {
+              outputText = `INVOICE LINE ITEMS — ${client} (${brand})\nItem 1: ${project} — ${st.depositPct}% Upfront Deposit | Qty: 1 | Amount: ${fmt(computed.depositAmount)}\nItem 2 (Due on Delivery): Remaining Balance (${100 - st.depositPct}%) | Qty: 1 | Amount: ${fmt(computed.balanceAmount)}\nTotal Contract Value: ${fmt(computed.finalTotal)}`;
+              break;
+            }
+            case 'pt25': {
+              controlsHtml = `
+                <div class="form-grid-3">
+                  <div class="field"><label>Requested Add-On</label><input class="input" type="text" data-pt="changeTitle" value="${esc(toolLocalState.changeTitle)}"></div>
+                  <div class="field"><label>Add-On Fee (${sym})</label><input class="input" type="number" min="0" data-pt="changePrice" value="${toolLocalState.changePrice}"></div>
+                  <div class="field"><label>Extra Days Needed</label><input class="input" type="number" min="0" data-pt="changeDays" value="${toolLocalState.changeDays}"></div>
+                </div>`;
+              outputText = `SCOPE CHANGE ORDER (ADD-ON)\nOriginal Project: ${project}\nNew Request: ${toolLocalState.changeTitle}\nAdd-On Fee: +${fmt(toolLocalState.changePrice)}\nTimeline Adjustment: +${toolLocalState.changeDays} day(s) (New Target: ${addDaysStr(st.deadlineDate, toolLocalState.changeDays)})\n\nReply "Approve Add-On" to add this to the sprint!`;
+              applyAction = {
+                label: 'Append Add-On Deliverable to Brief',
+                run: () => {
+                  state.deliverables.push({ title: toolLocalState.changeTitle, qty: 1, spec: `Change Order (+${fmt(toolLocalState.changePrice)})` });
+                  renderDeliverablesList();
+                  renderOutputsAndStats();
+                  saveState(true);
+                  showToast('Added Change Order deliverable to Brief');
+                }
+              };
+              break;
+            }
+            case 'pt26': {
+              controlsHtml = `<div class="field"><label>Portfolio & NDA Setting</label><select class="select" data-pt="ndaMode"><option value="portfolio-allowed" ${toolLocalState.ndaMode === 'portfolio-allowed' ? 'selected' : ''}>Standard (Portfolio Showcase Allowed Post-Launch)</option><option value="embargo" ${toolLocalState.ndaMode === 'embargo' ? 'selected' : ''}>Launch Embargo (Showcase After Public Launch Only)</option><option value="nda" ${toolLocalState.ndaMode === 'nda' ? 'selected' : ''}>Strict White-Label NDA (+20% Confidentiality Buyout)</option></select></div>`;
+              outputText = toolLocalState.ndaMode === 'nda'
+                ? `STRICT WHITE-LABEL NDA RIDER\nStudio waives public portfolio display rights for ${project}. White-label NDA buyout (+20% = +${fmt(computed.finalTotal * 0.2)}) applies.`
+                : toolLocalState.ndaMode === 'embargo'
+                  ? `LAUNCH EMBARGO PORTFOLIO CLAUSE\nStudio will keep all ${project} work private until ${brand} publicly launches, after which non-confidential deliverables may appear in portfolio.`
+                  : `STANDARD PORTFOLIO PERMISSION\nStudio may showcase finished public-facing ${project} visuals in portfolio & case studies with credit to ${brand}.`;
+              break;
+            }
+            case 'pt27': {
+              controlsHtml = `<div class="field"><label>Target Platform</label><select class="select" data-pt="platformSpec"><option value="tiktok" ${toolLocalState.platformSpec === 'tiktok' ? 'selected' : ''}>TikTok / IG Reels / Shorts</option><option value="brand" ${toolLocalState.platformSpec === 'brand' ? 'selected' : ''}>Brand Kit & Print Assets</option><option value="web" ${toolLocalState.platformSpec === 'web' ? 'selected' : ''}>Web & Landing Page</option></select></div>`;
+              const specs = {
+                tiktok: 'EXPORT SPEC SHEET — VERTICAL SHORT-FORM\n• Aspect Ratio: 9:16 (1080x1920 px)\n• Frame Rate: 30fps or 60fps H.264 MP4\n• Audio: -14 LUFS integrated, peak <= -1 dBTP\n• Safe Zone: Keep text inside middle 1080x1320 box (avoid bottom captions & right icons)',
+                brand: 'EXPORT SPEC SHEET — BRAND & PRINT\n• Vector Logos: SVG + EPS + PDF (outlined fonts)\n• Web PNGs: Transparent 2000px wide @ 72dpi sRGB\n• Print Files: 300dpi CMYK PDF with 3mm bleed & crop marks',
+                web: 'EXPORT SPEC SHEET — WEB LANDING PAGE\n• Breakpoints: 375px Mobile, 768px Tablet, 1440px Desktop\n• Images: WebP/AVIF compressed < 200KB hero\n• Meta: Title <= 60 chars, Description <= 155 chars, OG Image 1200x630'
+              };
+              outputText = specs[toolLocalState.platformSpec];
+              break;
+            }
+            case 'pt28': {
+              const ready = [
+                `[${st.depositPct > 0 ? 'x' : ' '}] Deposit terms set (${st.depositPct}%)`,
+                `[${st.pegs.length > 0 ? 'x' : ' '}] At least 1 reference peg link collected (${st.pegs.length})`,
+                `[${st.deliverables.length > 0 ? 'x' : ' '}] Explicit deliverables & quantities listed (${st.deliverables.length})`,
+                `[${st.outOfScope.filter(i => i.active).length >= 2 ? 'x' : ' '}] Out-of-scope boundaries documented (${st.outOfScope.filter(i => i.active).length})`,
+                `[${st.deadlineDate ? 'x' : ' '}] Target deadline locked (${st.deadlineDate || 'Missing'})`
+              ].join('\n');
+              outputText = `CLIENT READINESS GATEKEEPER\n${ready}\n\nRule: Do not start production countdown until deposit + raw assets are both verified.`;
+              break;
+            }
+            case 'pt29': {
+              const leads = Number(toolLocalState.roiLeads) || 10;
+              const ticket = Number(toolLocalState.roiTicket) || 2000;
+              const estRev = leads * ticket;
+              const roiX = computed.finalTotal > 0 ? (estRev / computed.finalTotal).toFixed(1) : '0';
+              controlsHtml = `
+                <div class="form-grid-2">
+                  <div class="field"><label>Est. New Customers / Leads Enabled</label><input class="input" type="number" min="1" data-pt="roiLeads" value="${leads}"></div>
+                  <div class="field"><label>Client Avg Customer Value (${sym})</label><input class="input" type="number" min="100" data-pt="roiTicket" value="${ticket}"></div>
+                </div>`;
+              outputText = `VALUE-BASED PRICING ANCHOR\nProject Investment: ${fmt(computed.finalTotal)}\nProjected Revenue Upside (${leads} sales x ${fmt(ticket)}): ${fmt(estRev)}\nValue Multiplier: ${roiX}x return on creative investment\nPitch Line: "This sprint pays for itself with just ${Math.max(1, Math.ceil(computed.finalTotal / ticket))} customer sale(s)."`;
+              break;
+            }
+            case 'pt30': {
+              outputText = `Hi ${client}! Circling back on the ${project} brief I put together for ${brand}. Totally fine if priorities shifted—just wanted to check if you're picking this back up this month so I can hold a slot for you (or archive the quote on my end). Wishing ${brand} a strong week!`;
+              break;
+            }
+            case 'pt31': {
+              const totalUnits = st.deliverables.reduce((s, d) => s + (Number(d.qty) || 1), 0);
+              outputText = `BATCHING TIME-BLOCK PLAN\nTotal Deliverable Units: ${totalUnits}\n• Block 1 (Day 1): Asset ingest, peg review & project scaffolding\n• Block 2 (Mid-Sprint): Batch produce all ${totalUnits} units in one focused flow\n• Block 3 (Pre-Deadline): QA, captions/polish, & Draft 1 link dispatch\n• Block 4 (Post-Feedback): Execute consolidated revision notes & final handoff`;
+              break;
+            }
+            case 'pt32': {
+              outputText = `DISPUTE & REFUND SHIELD CHECKLIST\n1. Written approval of ${project} deliverables (${st.deliverables.length} items) saved\n2. Explicit Out-of-Scope list (${st.outOfScope.filter(i => i.active).length} items) acknowledged\n3. Non-refundable deposit & milestone completion clauses attached (${computed.activeClauses.length} clauses)\n4. Watermarked preview used prior to final balance of ${fmt(computed.balanceAmount)}\n5. Timestamped handoff link & approval confirmation archived`;
+              break;
+            }
+            case 'pt33': {
+              const url = encodeShareUrl();
+              outputText = `PORTABLE BRIEF SHARE PACKAGE\nShareable Studio Link (100% client-side hash):\n${url}\n\nShort Note for Client:\n"Hi ${client}, here is our live scope brief & intake summary for ${project} (${fmt(computed.finalTotal)}): ${url}"`;
+              break;
+            }
+          }
+          return { tool, controlsHtml, outputText, applyAction };
+        }
+
+        /* ==================================================================
+           APPLICATION STATE, STORAGE & GLOBAL THEME ENGINE
+           ================================================================== */
+        const STORAGE_KEYS = {
+          STATE: 'hv_studio_state_v1',
+          THEME_ID: 'hv_studio_theme_id_v1',
+          CUSTOM_THEME: 'hv_studio_custom_theme_v1',
+          DRAFTS: 'hv_studio_drafts_v1',
+          VAULT: 'hv_vault_saved_v1',
+          PROMO: 'hv_promo_config_v1',
+          PRO: 'hv_scope_pro_unlocked'
+        };
+
+        const DEFAULT_CUSTOM_THEME = {
+          accentRed: '#DC4335',
+          accentLime: '#6E9E14',
+          bgCanvasLight: '#FAF7F2',
+          cardRadiusPx: 18
+        };
+
+        const DEFAULT_PROMO = {
+          headline: 'HandleVault 5-in-1 Brief Studio — 100% Free Core & Static on GitHub Pages',
+          btnText: 'Support on Ko-fi',
+          url: 'https://ko-fi.com/handlevaultofficial',
+          dismissed: false
+        };
+
+        function todayPlus(days) {
+          const d = new Date();
+          d.setDate(d.getDate() + days);
+          return d.toISOString().slice(0, 10);
+        }
+
+        function loadJSON(key, fallback) {
+          try {
+            const raw = localStorage.getItem(key);
+            return raw ? { ...fallback, ...JSON.parse(raw) } : { ...fallback };
+          } catch {
+            return { ...fallback };
+          }
+        }
+
+        function buildInitialState(modeId) {
+          const mode = CORE_MODES.find(m => m.id === modeId) || CORE_MODES[0];
+          return {
+            modeId: mode.id,
+            preserveClientEdits: true,
+            petId: 'pet-1',
+            clientName: 'Camille Santos',
+            brandHandle: '@solaceatelier',
+            projectTitle: mode.defaults.projectTitle,
+            primaryGoal: mode.defaults.primaryGoal,
+            targetAudience: mode.defaults.targetAudience,
+            pegs: [...mode.defaults.pegs],
+            deliverables: mode.defaults.deliverables.map(d => ({ ...d })),
+            kickoffDate: todayPlus(1),
+            deadlineDate: todayPlus(10),
+            isRush: false,
+            currency: 'PHP',
+            totalPrice: mode.defaults.totalPrice,
+            depositPct: mode.defaults.depositPct,
+            revisions: mode.defaults.revisions,
+            extraRevisionRate: mode.defaults.extraRevisionRate,
+            rushPct: mode.defaults.rushPct,
+            feeBufferPct: mode.defaults.feeBufferPct,
+            paymentMethod: 'Bank Transfer / GCash / Wise',
+            included: mode.defaults.included.map(text => ({ text, active: true })),
+            outOfScope: mode.defaults.outOfScope.map(text => ({ text, active: true })),
+            clauseIds: [...mode.defaults.clauseIds],
+            questionIds: [...mode.defaults.questionIds],
+            customQuestions: [],
+            options: {
+              includeWatermark: true,
+              includeHandoff: true,
+              includeSignOff: true,
+              excludeWeekends: false,
+              compactDM: false
+            },
+            previewTab: 'card',
+            activeView: 'studio',
+            activeLibTab: 'features',
+            activeToolId: 'pt1',
+            lastSavedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          };
+        }
+
+        function loadInitialState() {
+          if (window.location.hash && window.location.hash.startsWith('#hv=')) {
+            try {
+              const encoded = window.location.hash.slice(4);
+              const json = decodeURIComponent(escape(atob(encoded)));
+              const parsed = JSON.parse(json);
+              if (parsed && parsed.modeId) return { ...buildInitialState(parsed.modeId), ...parsed };
+            } catch {}
+          }
+          try {
+            const raw = localStorage.getItem(STORAGE_KEYS.STATE);
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              return { ...buildInitialState(parsed.modeId || 'video'), ...parsed };
+            }
+          } catch {}
+          return buildInitialState('video');
+        }
+
+        let state = loadInitialState();
+        let libSearch = '';
+        let libFilter = 'All';
+        let toolSearch = '';
+        let vaultSearch = '';
+        let vaultFilter = 'All';
+        let vaultSaved = loadJSON(STORAGE_KEYS.VAULT, { bookmarked: [], actioned: [] });
+        let customTheme = loadJSON(STORAGE_KEYS.CUSTOM_THEME, DEFAULT_CUSTOM_THEME);
+        let promoConfig = loadJSON(STORAGE_KEYS.PROMO, DEFAULT_PROMO);
+        let isProUnlocked = localStorage.getItem(STORAGE_KEYS.PRO) === 'true' || localStorage.getItem('isProUnlocked') === 'true';
+        let activeThemeId = localStorage.getItem(STORAGE_KEYS.THEME_ID) || 'mochi-cream';
+        let mascotMood = 'happy';
+        let toastTimer = null;
+
+        function esc(str) {
+          return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+        }
+
+        function showToast(msg) {
+          const el = document.getElementById('studioToast');
+          if (!el) return;
+          el.textContent = msg;
+          el.classList.add('is-visible');
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => el.classList.remove('is-visible'), 2500);
+        }
+
+        function saveState(quiet = true) {
+          state.lastSavedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          try {
+            localStorage.setItem(STORAGE_KEYS.STATE, JSON.stringify(state));
+          } catch {}
+          const savedMeta = document.getElementById('previewSavedMeta');
+          if (savedMeta) savedMeta.textContent = `Saved ${state.lastSavedAt}`;
+          if (!quiet) showToast('Draft saved to browser localStorage');
+        }
+
+        function encodeShareUrl() {
+          const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+          return `${window.location.origin}${window.location.pathname}#hv=${b64}`;
+        }
+
+        /* ---------- Global Theme Application (Strict CSS Variable Cascade) ---------- */
+        function clearInlineThemeVars() {
+          const st = document.documentElement.style;
+          ['--bg', '--surface', '--text', '--accent', '--accent-hover', '--accent-2', '--radius-card'].forEach(p => st.removeProperty(p));
+        }
+
+        function applyThemeById(themeId, silent = false) {
+          const theme = THEME_PRESETS.find(t => t.id === themeId) || THEME_PRESETS[0];
+          if (theme.pro && !isProUnlocked) {
+            openProUnlockModal(`Pro Theme: ${theme.name}`);
+            return;
+          }
+          activeThemeId = theme.id;
+          localStorage.setItem(STORAGE_KEYS.THEME_ID, theme.id);
+          clearInlineThemeVars();
+          document.documentElement.setAttribute('data-theme', theme.id);
+
+          const quickLbl = document.getElementById('themeIconLabel');
+          if (quickLbl) quickLbl.textContent = theme.mode === 'dark' ? 'Light Mode' : 'Dark Mode';
+
+          renderStudioThemeStrip();
+          if (state.activeView === 'support') renderThemePresetsGrid();
+          if (!silent) showToast(`Theme applied: ${theme.name}`);
+        }
+
+        function toggleLightDarkQuick() {
+          const cur = THEME_PRESETS.find(t => t.id === activeThemeId) || THEME_PRESETS[0];
+          const nextId = cur.mode === 'dark' ? 'mochi-cream' : 'midnight-dark';
+          applyThemeById(nextId, false);
+        }
+
+        function applyCustomThemeTokens(tokens) {
+          if (!isProUnlocked) {
+            clearInlineThemeVars();
+            return;
+          }
+          customTheme = { ...DEFAULT_CUSTOM_THEME, ...tokens };
+          const st = document.documentElement.style;
+          if (customTheme.accentRed) {
+            st.setProperty('--accent', customTheme.accentRed);
+            st.setProperty('--accent-hover', customTheme.accentRed);
+          }
+          if (customTheme.accentLime) st.setProperty('--accent-2', customTheme.accentLime);
+          const cur = THEME_PRESETS.find(t => t.id === activeThemeId);
+          if (!cur || cur.mode === 'light') {
+            if (customTheme.bgCanvasLight) st.setProperty('--bg', customTheme.bgCanvasLight);
+          }
+          st.setProperty('--radius-card', `${Number(customTheme.cardRadiusPx) || 18}px`);
+          localStorage.setItem(STORAGE_KEYS.CUSTOM_THEME, JSON.stringify(customTheme));
+        }
+
+        function renderStudioThemeStrip() {
+          const container = document.getElementById('studioThemeStrip');
+          if (!container) return;
+          container.innerHTML = THEME_PRESETS.map(t => {
+            const active = activeThemeId === t.id;
+            const locked = t.pro && !isProUnlocked;
+            return `
+              <button type="button" class="theme-chip ${active ? 'is-active' : ''}" data-theme-chip="${t.id}" title="${esc(t.name)}">
+                <span class="swatch-dot" style="background:${t.swatches[0]};"></span>
+                <span class="swatch-dot" style="background:${t.swatches[2]};"></span>
+                <span>${esc(t.name)}</span>
+                ${locked ? LOCK_ICON_SVG : ''}
+              </button>
+            `;
+          }).join('');
+          container.querySelectorAll('[data-theme-chip]').forEach(btn => {
+            btn.addEventListener('click', () => applyThemeById(btn.dataset.themeChip));
+          });
+
+          const badge = document.getElementById('planBadgeTop');
+          const topBtn = document.getElementById('topUnlockTriggerBtn');
+          if (badge) badge.textContent = isProUnlocked ? 'Pro Unlocked ✓' : 'Free Core Plan';
+          if (topBtn) topBtn.textContent = isProUnlocked ? 'Pro Active ✓' : 'Pro & Ko-fi ($4 / ₱229+)';
+        }
+
+        function renderThemePresetsGrid() {
+          const grid = document.getElementById('themePresetsGrid');
+          if (!grid) return;
+          grid.innerHTML = THEME_PRESETS.map(p => {
+            const locked = p.pro && !isProUnlocked;
+            const active = activeThemeId === p.id;
+            return `
+              <button type="button" class="pro-tier-card" style="text-align:left; ${active ? 'border-color:var(--accent); background:var(--accent-soft);' : ''}" data-preset-id="${p.id}">
+                <div style="display:flex; width:100%; justify-content:space-between; align-items:center; gap:6px;">
+                  <div style="display:flex; gap:5px;">
+                    ${p.swatches.map(c => `<span class="swatch-dot" style="width:14px;height:14px;background:${c};"></span>`).join('')}
+                  </div>
+                  ${locked ? `<span class="lock-badge">${LOCK_ICON_SVG}<span>Pro</span></span>` : `<span class="section-meta">${p.pro ? 'Pro' : 'Free'}</span>`}
+                </div>
+                <div style="font-weight:700; font-size:0.88rem; color:var(--text);">${esc(p.name)}</div>
+              </button>
+            `;
+          }).join('');
+          grid.querySelectorAll('[data-preset-id]').forEach(btn => {
+            btn.addEventListener('click', () => applyThemeById(btn.dataset.presetId));
+          });
+        }
+
+        /* ---------- Pro Unlock Flow & Ko-fi Integration ---------- */
+        function setProUnlocked(unlocked, toastMsg) {
+          isProUnlocked = !!unlocked;
+          localStorage.setItem(STORAGE_KEYS.PRO, String(isProUnlocked));
+          if (!isProUnlocked) {
+            const cur = THEME_PRESETS.find(t => t.id === activeThemeId);
+            if (!cur || cur.pro) {
+              applyThemeById('mochi-cream', true);
+            } else {
+              clearInlineThemeVars();
+            }
+          }
+          renderStudioThemeStrip();
+          syncSupportAndThemeInputs();
+          if (state.activeView === 'vault') renderBusinessVaultView();
+          if (state.activeView === 'tools') renderPowerToolsView();
+          if (toastMsg) showToast(toastMsg);
+        }
+
+        function tryUnlockWithCode(raw) {
+          const code = String(raw || '').trim().toUpperCase();
+          const staticCodes = ['HANDLEVAULT-PRO', 'VAULT33', 'HV-PRO-2026', 'HV-AGENCY-2026', 'MOCHI-PRO', 'SESAME-PRO'];
+          const matchesPattern = /^(HV|KOFI)-[A-Z0-9]{3,}(-[A-Z0-9]{2,})*$/.test(code);
+          if (staticCodes.includes(code) || matchesPattern) {
+            setProUnlocked(true, 'HandleVault Pro unlocked! All Pro themes & Business/Agency modules active.');
+            return true;
+          }
+          showToast('Invalid code. Try HANDLEVAULT-PRO or VAULT33, or paste Pro JSON.');
+          return false;
+        }
+
+        function tryUnlockWithJson(rawText) {
+          try {
+            const parsed = JSON.parse(rawText);
+            if (!parsed || typeof parsed !== 'object') throw new Error('Invalid');
+            const hasFlag = parsed.hv_scope_pro_unlocked === true || parsed.hv_scope_pro_unlocked === 'true' || parsed.isProUnlocked === true || parsed.proUnlocked === true || parsed.pro === true;
+            const hasCode = typeof parsed.unlockCode === 'string' || typeof parsed.licenseKey === 'string';
+            if (hasFlag || hasCode) {
+              if (hasCode && !hasFlag) return tryUnlockWithCode(parsed.unlockCode || parsed.licenseKey);
+              setProUnlocked(true, 'Pro License JSON verified — all Pro features unlocked!');
+              if (parsed.accentRed || parsed.bgCanvasLight) {
+                applyCustomThemeTokens(parsed);
+                syncSupportAndThemeInputs();
+              }
+              return true;
+            }
+            showToast('JSON missing "hv_scope_pro_unlocked": true or "unlockCode".');
+            return false;
+          } catch {
+            showToast('Invalid Pro License JSON format.');
+            return false;
+          }
+        }
+
+        function exportUnlockJson() {
+          const payload = {
+            app: 'HandleVault Brief Studio',
+            hv_scope_pro_unlocked: isProUnlocked,
+            unlockCode: isProUnlocked ? 'HANDLEVAULT-PRO' : '',
+            exportedAt: new Date().toISOString(),
+            customTheme
+          };
+          downloadFile('handlevault-pro-license.json', JSON.stringify(payload, null, 2), 'application/json');
+          showToast('Exported unlock state JSON');
+        }
+
+        function openProUnlockModal(featureLabel = 'Pro Themes & Business/Partnership Modules') {
+          openModal(
+            'Unlock HandleVault Pro',
+            `
+              <p style="font-size:0.89rem; color:var(--text-2);">
+                Unlock <strong>${esc(featureLabel)}</strong>, 4 Pro themes + JSON customizer, and all 33 Business &amp; Agency Partnership modules. Core 5-in-1 Brief Studio &amp; 4 Free Themes remain 100% free.
+              </p>
+              <div class="pro-tiers-grid">
+                <div class="pro-tier-card">
+                  <div>
+                    <div class="section-meta">Personal / Creator Starter</div>
+                    <div class="pro-tier-price">$4 <span class="section-meta">/ ₱229</span></div>
+                  </div>
+                  <div class="section-meta">Pro Themes, JSON Theme Studio &amp; Solo Creator Playbooks.</div>
+                  <a href="https://ko-fi.com/handlevaultofficial" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary btn-sm">Get Starter on Ko-fi</a>
+                </div>
+                <div class="pro-tier-card">
+                  <div>
+                    <div class="section-meta">Business / Agency &amp; Partnership</div>
+                    <div class="pro-tier-price">$12 <span class="section-meta">/ ₱699</span></div>
+                  </div>
+                  <div class="section-meta">All 33 Business &amp; Partnership Playbooks + Agency NDA &amp; Retainer Tools.</div>
+                  <a href="https://ko-fi.com/handlevaultofficial" target="_blank" rel="noopener noreferrer" class="btn-pill btn-lime btn-sm">Get Business on Ko-fi</a>
+                </div>
+              </div>
+              <div class="unlock-box">
+                <div class="field">
+                  <label for="modalUnlockCodeInput">Enter Unlock Code (e.g., HANDLEVAULT-PRO or VAULT33)</label>
+                  <div class="peg-row">
+                    <input id="modalUnlockCodeInput" class="input mono" type="text" placeholder="HANDLEVAULT-PRO" />
+                    <button type="button" id="modalUnlockCodeBtn" class="btn-pill btn-primary btn-sm">Unlock</button>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="modalUnlockJsonInput">Or Paste Pro License JSON</label>
+                  <div class="peg-row">
+                    <input id="modalUnlockJsonInput" class="input mono" type="text" placeholder='{"hv_scope_pro_unlocked": true}' />
+                    <button type="button" id="modalUnlockJsonBtn" class="btn-pill btn-secondary btn-sm">Apply JSON</button>
+                  </div>
+                </div>
+              </div>
+            `,
+            `
+              <a href="https://ko-fi.com/handlevaultofficial" target="_blank" rel="noopener noreferrer" class="btn-pill btn-lime btn-sm">Visit ko-fi.com/handlevaultofficial</a>
+              <button type="button" id="modalUnlockCloseBtn" class="btn-pill btn-ghost btn-sm">Close</button>
+            `
+          );
+          document.getElementById('modalUnlockCloseBtn').addEventListener('click', closeModal);
+          document.getElementById('modalUnlockCodeBtn').addEventListener('click', () => {
+            if (tryUnlockWithCode(document.getElementById('modalUnlockCodeInput').value)) closeModal();
+          });
+          document.getElementById('modalUnlockJsonBtn').addEventListener('click', () => {
+            if (tryUnlockWithJson(document.getElementById('modalUnlockJsonInput').value)) closeModal();
+          });
+        }
+
+        /* ---------- Metrics & Risk Meter ---------- */
+        function countDays(startDate, endDate, excludeWeekends) {
+          const diff = Math.round((endDate - startDate) / 86400000);
+          if (!excludeWeekends) return diff;
+          const step = diff >= 0 ? 1 : -1;
+          let count = 0;
+          const cursor = new Date(startDate);
+          for (let i = 0; i < Math.abs(diff); i++) {
+            cursor.setDate(cursor.getDate() + step);
+            const day = cursor.getDay();
+            if (day !== 0 && day !== 6) count += step;
+          }
+          return count;
+        }
+
+        function computeBriefMetrics() {
+          const curr = CURRENCIES[state.currency] || CURRENCIES.PHP;
+          const basePrice = Math.max(0, Number(state.totalPrice) || 0);
+          const rushPct = Math.max(0, Number(state.rushPct) || 0);
+          const feeBufferPct = Math.max(0, Number(state.feeBufferPct) || 0);
+          const depositPct = Math.min(100, Math.max(0, Number(state.depositPct) || 0));
+
+          const rushAmount = state.isRush ? Math.round(basePrice * (rushPct / 100)) : 0;
+          const subAfterRush = basePrice + rushAmount;
+          const bufferAmount = Math.round(subAfterRush * (feeBufferPct / 100));
+          const finalTotal = subAfterRush + bufferAmount;
+          const depositAmount = Math.round(finalTotal * (depositPct / 100));
+          const balanceAmount = Math.max(0, finalTotal - depositAmount);
+
+          let daysRemaining = null;
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+          if (state.deadlineDate) {
+            const dl = new Date(state.deadlineDate + 'T00:00:00');
+            if (!Number.isNaN(dl.getTime())) {
+              daysRemaining = countDays(today, dl, state.options.excludeWeekends);
+            }
+          }
+
+          const risks = [];
+          let riskPoints = 10;
+          if (depositPct < 30) { riskPoints += 25; risks.push('Deposit under 30%'); }
+          if ((Number(state.revisions) || 0) > 3) { riskPoints += 18; risks.push('High revision allowance (>3 rounds)'); }
+          if (state.outOfScope.filter(i => i.active).length < 2) { riskPoints += 20; risks.push('Fewer than 2 out-of-scope boundaries'); }
+          if (state.clauseIds.length < 2) { riskPoints += 15; risks.push('Add at least 2 guardrail clauses'); }
+          if (!state.primaryGoal || state.primaryGoal.trim().length < 15) { riskPoints += 12; risks.push('Vague primary goal'); }
+          if (daysRemaining !== null && daysRemaining <= 2 && !state.isRush) { riskPoints += 18; risks.push('Tight deadline without Rush fee enabled'); }
+
+          riskPoints = Math.min(100, riskPoints);
+          const riskLabel = riskPoints <= 28 ? 'Low Risk' : riskPoints <= 58 ? 'Moderate Risk' : 'High Risk';
+          const riskColor = riskPoints <= 28 ? 'var(--success)' : riskPoints <= 58 ? 'var(--warning)' : 'var(--danger)';
+
+          const activeClauses = state.clauseIds.map(id => SCOPE_CLAUSES.find(c => c.id === id)).filter(Boolean);
+          const selectedQuestions = [
+            ...state.questionIds.map(id => INTAKE_QUESTIONS.find(q => q.id === id)).filter(Boolean),
+            ...state.customQuestions.map((q, idx) => ({ id: `cq-${idx}`, num: 34 + idx, category: 'Custom', question: q }))
+          ];
+
+          return {
+            currencySymbol: curr.symbol,
+            currencyCode: curr.code,
+            basePrice,
+            rushAmount,
+            bufferAmount,
+            finalTotal,
+            depositAmount,
+            balanceAmount,
+            daysRemaining,
+            riskPoints,
+            riskLabel,
+            riskColor,
+            risks,
+            activeClauses,
+            selectedQuestions
+          };
+        }
+
+        function fmtMoney(val, sym) {
+          return `${sym}${Math.round(Number(val) || 0).toLocaleString()}`;
+        }
+
+        /* ---------- Workspace Rendering ---------- */
+        function setActiveView(viewName) {
+          state.activeView = viewName;
+          document.querySelectorAll('.view-panel').forEach(v => {
+            v.classList.toggle('is-active', v.id === `view-${viewName}`);
+          });
+          document.querySelectorAll('.nav-link').forEach(btn => {
+            btn.classList.toggle('is-active', btn.dataset.nav === viewName);
+          });
+          if (viewName === 'libraries') renderLibrariesView();
+          if (viewName === 'tools') renderPowerToolsView();
+          if (viewName === 'vault') renderBusinessVaultView();
+          if (viewName === 'support') syncSupportAndThemeInputs();
+          saveState(true);
+        }
+
+        function switchCoreMode(modeId) {
+          const mode = CORE_MODES.find(m => m.id === modeId);
+          if (!mode) return;
+          const preserve = state.preserveClientEdits;
+          const savedClient = {
+            clientName: state.clientName,
+            brandHandle: state.brandHandle,
+            paymentMethod: state.paymentMethod,
+            currency: state.currency,
+            petId: state.petId,
+            kickoffDate: state.kickoffDate,
+            deadlineDate: state.deadlineDate
+          };
+          const fresh = buildInitialState(mode.id);
+          state = preserve ? { ...fresh, ...savedClient, preserveClientEdits: true, options: { ...state.options }, previewTab: state.previewTab } : fresh;
+          mascotMood = 'hype';
+          renderAll();
+          saveState(true);
+          showToast(`Loaded ${mode.shortName} brief mode`);
+        }
+
+        function renderMascot() {
+          const pet = DESK_PETS.find(p => p.id === state.petId) || DESK_PETS[0];
+          const computed = computeBriefMetrics();
+          const wrap = document.getElementById('mascotAvatarWrap');
+          if (wrap) wrap.innerHTML = renderPetSVG(pet, 68, mascotMood);
+          document.getElementById('mascotName').textContent = pet.name;
+          document.getElementById('mascotRole').textContent = pet.role;
+          document.getElementById('mascotIndex').textContent = `#${String(pet.num).padStart(2, '0')}/33`;
+
+          let tip = pet.greeting;
+          if (computed.riskPoints > 55) tip = `Careful! ${computed.risks[0] || 'Check your guardrails'} — ${pet.scopeTip}`;
+          else if (state.isRush) tip = pet.rushTip;
+          else if (mascotMood === 'hype') tip = pet.scopeTip;
+          document.getElementById('mascotTip').textContent = tip;
+        }
+
+        function renderModesPills() {
+          const container = document.getElementById('modesPillsContainer');
+          container.innerHTML = CORE_MODES.map(m => `
+            <button type="button" class="mode-btn ${state.modeId === m.id ? 'is-active' : ''}" data-mode-id="${m.id}" role="tab" aria-selected="${state.modeId === m.id}">
+              <span class="mono">${m.num}</span>
+              <span>${esc(m.shortName)}</span>
+            </button>
+          `).join('');
+          container.querySelectorAll('[data-mode-id]').forEach(btn => {
+            btn.addEventListener('click', () => switchCoreMode(btn.dataset.modeId));
+          });
+          const activeMode = CORE_MODES.find(m => m.id === state.modeId);
+          document.getElementById('liveModeLabel').textContent = activeMode ? activeMode.fullName : '';
+        }
+
+        function renderLeftPanelInputs() {
+          document.getElementById('preserveEditsCheck').checked = !!state.preserveClientEdits;
+          document.getElementById('clientNameInput').value = state.clientName;
+          document.getElementById('brandHandleInput').value = state.brandHandle;
+          document.getElementById('projectTitleInput').value = state.projectTitle;
+          document.getElementById('primaryGoalInput').value = state.primaryGoal;
+          document.getElementById('targetAudienceInput').value = state.targetAudience;
+
+          const currSel = document.getElementById('currencySelect');
+          if (!currSel.options.length) {
+            currSel.innerHTML = Object.values(CURRENCIES).map(c => `<option value="${c.code}">${c.label}</option>`).join('');
+          }
+          currSel.value = state.currency;
+          document.getElementById('quickPhpBtn').classList.toggle('btn-lime', state.currency === 'PHP');
+          document.getElementById('quickUsdBtn').classList.toggle('btn-lime', state.currency === 'USD');
+
+          document.getElementById('kickoffDateInput').value = state.kickoffDate || '';
+          document.getElementById('deadlineDateInput').value = state.deadlineDate || '';
+          document.getElementById('rushToggleBtn').setAttribute('aria-checked', String(!!state.isRush));
+
+          document.getElementById('totalPriceInput').value = state.totalPrice;
+          document.getElementById('depositPctInput').value = state.depositPct;
+          document.getElementById('revisionsInput').value = state.revisions;
+          document.getElementById('extraRevisionRateInput').value = state.extraRevisionRate;
+          document.getElementById('rushPctInput').value = state.rushPct;
+          document.getElementById('feeBufferInput').value = state.feeBufferPct;
+          document.getElementById('paymentMethodInput').value = state.paymentMethod;
+
+          document.getElementById('optWatermark').checked = !!state.options.includeWatermark;
+          document.getElementById('optHandoff').checked = !!state.options.includeHandoff;
+          document.getElementById('optSignOff').checked = !!state.options.includeSignOff;
+          document.getElementById('optWeekends').checked = !!state.options.excludeWeekends;
+
+          renderPegsList();
+          renderDeliverablesList();
+          renderScopeColumns();
+          renderActiveClausesList();
+        }
+
+        function renderPegsList() {
+          const list = document.getElementById('pegList');
+          if (!state.pegs.length) {
+            list.innerHTML = `<span class="section-meta">No reference links added yet.</span>`;
+            return;
+          }
+          list.innerHTML = state.pegs.map((url, idx) => `
+            <div class="peg-item">
+              <a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(url)}</a>
+              <button type="button" class="remove-btn" data-remove-peg="${idx}" aria-label="Remove reference link" style="width:28px;height:28px;">✕</button>
+            </div>
+          `).join('');
+          list.querySelectorAll('[data-remove-peg]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.pegs.splice(Number(btn.dataset.removePeg), 1);
+              renderPegsList();
+              renderOutputsAndStats();
+              saveState(true);
+            });
+          });
+        }
+
+        function renderDeliverablesList() {
+          const list = document.getElementById('deliverablesList');
+          if (!state.deliverables.length) {
+            list.innerHTML = `<p class="section-meta">No deliverables yet — click "+ Add Deliverable" above.</p>`;
+            return;
+          }
+          list.innerHTML = state.deliverables.map((d, idx) => `
+            <div class="deliverable-row">
+              <input class="input" type="text" value="${esc(d.title)}" placeholder="Deliverable item" data-deliv-field="title" data-deliv-idx="${idx}" />
+              <input class="input tabular" type="number" min="1" max="999" value="${Number(d.qty) || 1}" title="Quantity" data-deliv-field="qty" data-deliv-idx="${idx}" />
+              <input class="input deliv-spec" type="text" value="${esc(d.spec)}" placeholder="Format / spec note" data-deliv-field="spec" data-deliv-idx="${idx}" />
+              <button type="button" class="remove-btn" data-remove-deliv="${idx}" aria-label="Remove deliverable">✕</button>
+            </div>
+          `).join('');
+          list.querySelectorAll('[data-deliv-field]').forEach(inp => {
+            inp.addEventListener('input', () => {
+              const idx = Number(inp.dataset.delivIdx);
+              const field = inp.dataset.delivField;
+              state.deliverables[idx][field] = field === 'qty' ? Math.max(1, Number(inp.value) || 1) : inp.value;
+              renderOutputsAndStats();
+              saveState(true);
+            });
+          });
+          list.querySelectorAll('[data-remove-deliv]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.deliverables.splice(Number(btn.dataset.removeDeliv), 1);
+              renderDeliverablesList();
+              renderOutputsAndStats();
+              saveState(true);
+            });
+          });
+        }
+
+        function renderScopeColumns() {
+          const renderList = (elId, countId, items, type) => {
+            const el = document.getElementById(elId);
+            document.getElementById(countId).textContent = `${items.filter(i => i.active).length} active`;
+            el.innerHTML = items.map((item, idx) => `
+              <div class="check-item">
+                <label>
+                  <input type="checkbox" ${item.active ? 'checked' : ''} data-scope-toggle="${type}" data-scope-idx="${idx}" />
+                  <span>${esc(item.text)}</span>
+                </label>
+                <button type="button" class="remove-btn" data-scope-del="${type}" data-scope-idx="${idx}" aria-label="Remove item" style="width:26px;height:26px;font-size:0.78rem;">✕</button>
+              </div>
+            `).join('');
+          };
+          renderList('includedList', 'includedCount', state.included, 'included');
+          renderList('outOfScopeList', 'outOfScopeCount', state.outOfScope, 'outOfScope');
+
+          document.querySelectorAll('[data-scope-toggle]').forEach(chk => {
+            chk.addEventListener('change', () => {
+              state[chk.dataset.scopeToggle][Number(chk.dataset.scopeIdx)].active = chk.checked;
+              mascotMood = 'happy';
+              renderScopeColumns();
+              renderOutputsAndStats();
+              renderMascot();
+              saveState(true);
+            });
+          });
+          document.querySelectorAll('[data-scope-del]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state[btn.dataset.scopeDel].splice(Number(btn.dataset.scopeIdx), 1);
+              renderScopeColumns();
+              renderOutputsAndStats();
+              saveState(true);
+            });
+          });
+        }
+
+        function renderActiveClausesList() {
+          const container = document.getElementById('activeClausesList');
+          const active = state.clauseIds.map(id => SCOPE_CLAUSES.find(c => c.id === id)).filter(Boolean);
+          if (!active.length) {
+            container.innerHTML = `<p class="section-meta" style="margin-top:8px;">No guardrail clauses attached yet. Click "Browse 33 Clauses" to add protection.</p>`;
+            return;
+          }
+          container.innerHTML = active.map(c => `
+            <div class="active-clause-row">
+              <div>
+                <strong>#${c.num} ${esc(c.title)}</strong>
+                <div style="color:var(--text-2); margin-top:2px;">${esc(c.text)}</div>
+              </div>
+              <button type="button" class="remove-btn" data-remove-clause="${c.id}" aria-label="Remove clause" style="width:28px;height:28px;">✕</button>
+            </div>
+          `).join('');
+          container.querySelectorAll('[data-remove-clause]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.clauseIds = state.clauseIds.filter(id => id !== btn.dataset.removeClause);
+              renderActiveClausesList();
+              renderOutputsAndStats();
+              renderMascot();
+              saveState(true);
+            });
+          });
+        }
+
+        /* ---------- Output Generators ---------- */
+        function generateNotionMarkdown(computed) {
+          const sym = computed.currencySymbol;
+          const activeIn = state.included.filter(i => i.active);
+          const activeOut = state.outOfScope.filter(i => i.active);
+          const activeMode = CORE_MODES.find(m => m.id === state.modeId);
+          const lines = [
+            `# ${state.projectTitle || 'Client Project Scope Brief'}`,
+            ``,
+            `> 💡 **${activeMode ? activeMode.fullName : 'Freelance Brief'}**`,
+            `> Client: **${state.clientName || 'TBD'}** (${state.brandHandle || '—'}) | Rush Mode: **${state.isRush ? 'ON' : 'Standard'}**`,
+            ``,
+            `## 1. Goal & Target Audience`,
+            `- **Primary Goal:** ${state.primaryGoal || 'TBD'}`,
+            `- **Target Audience:** ${state.targetAudience || 'TBD'}`,
+            state.pegs.length ? `- **Reference Pegs:**\n${state.pegs.map(p => `  - ${p}`).join('\n')}` : `- **Reference Pegs:** Pending client links`,
+            ``,
+            `## 2. Deliverables`,
+            ...state.deliverables.map(d => `- [ ] **${d.qty}× ${d.title}** — ${d.spec || 'Standard spec'}`),
+            ``,
+            `## 3. Investment & Timeline`,
+            `| Item | Details |`,
+            `| --- | --- |`,
+            `| Base Investment | ${fmtMoney(computed.basePrice, sym)} |`,
+            `| Rush Surcharge (${state.isRush ? state.rushPct + '%' : 'Off'}) | ${fmtMoney(computed.rushAmount, sym)} |`,
+            `| Tax / Fee Buffer (${state.feeBufferPct}%) | ${fmtMoney(computed.bufferAmount, sym)} |`,
+            `| **Final Project Total** | **${fmtMoney(computed.finalTotal, sym)}** |`,
+            `| Deposit Due Now (${state.depositPct}%) | ${fmtMoney(computed.depositAmount, sym)} |`,
+            `| Balance Due on Delivery | ${fmtMoney(computed.balanceAmount, sym)} |`,
+            `| Kickoff -> Final Deadline | ${state.kickoffDate || 'Upon deposit'} -> ${state.deadlineDate || 'TBD'} |`,
+            `| Revisions Included | ${state.revisions} consolidated rounds (${fmtMoney(state.extraRevisionRate, sym)}/extra) |`,
+            ``,
+            `## 4. Scope Boundaries`,
+            `### Included in Scope`,
+            ...(activeIn.length ? activeIn.map(i => `- [x] ${i.text}`) : ['- None specified']),
+            ``,
+            `### Explicitly Out of Scope`,
+            ...(activeOut.length ? activeOut.map(i => `- [ ] ~~${i.text}~~ *(Requires separate quote)*`) : ['- None specified'])
+          ];
+          if (computed.activeClauses.length) {
+            lines.push(``, `## 5. Scope Protection Terms`);
+            computed.activeClauses.forEach(c => lines.push(`- **${c.title}:** ${c.text}`));
+          }
+          if (state.options.includeHandoff) {
+            lines.push(``, `## 6. Final Handoff Checklist`, `- [ ] All deliverables exported in agreed formats`, `- [ ] Final balance settled (${fmtMoney(computed.balanceAmount, sym)})`, `- [ ] Cloud download link verified (30-day archive window)`);
+          }
+          if (state.options.includeWatermark) lines.push(``, `> 🔒 *Draft previews carry a studio watermark until final balance settlement.*`);
+          if (state.options.includeSignOff) lines.push(``, `## Client Approval Sign-Off`, `- **Approved By:** ___________________________`, `- **Date:** ___________________________`);
+          return lines.join('\n');
+        }
+
+        function generateDMSummary(computed) {
+          const sym = computed.currencySymbol;
+          const activeOut = state.outOfScope.filter(i => i.active).slice(0, 3);
+          const delivs = state.deliverables.map(d => `• ${d.qty}× ${d.title}`).join('\n');
+          if (state.options.compactDM) {
+            return [
+              `Hi ${state.clientName || 'there'}! Quick scope summary for ${state.projectTitle}:`,
+              delivs,
+              `Total: ${fmtMoney(computed.finalTotal, sym)} (${state.depositPct}% deposit ${fmtMoney(computed.depositAmount, sym)} to start, ${fmtMoney(computed.balanceAmount, sym)} on delivery).`,
+              `Timeline: ${state.kickoffDate || 'ASAP'} -> ${state.deadlineDate || 'TBD'} (${state.isRush ? 'Rush' : 'Standard'}).`,
+              `Revisions: ${state.revisions} rounds included (${fmtMoney(state.extraRevisionRate, sym)}/extra).`,
+              activeOut.length ? `Out of scope: ${activeOut.map(o => o.text).join('; ')}.` : '',
+              `Reply "APPROVED" + deposit via ${state.paymentMethod || 'agreed method'} to lock kickoff!`
+            ].filter(Boolean).join('\n');
+          }
+          return [
+            `Hi ${state.clientName || 'there'}! Here's the quick brief for ${state.brandHandle || 'your brand'} — *${state.projectTitle}*:`,
+            ``,
+            `DELIVERABLES:`,
+            delivs,
+            ``,
+            `INVESTMENT & SCHEDULE:`,
+            `• Total: ${fmtMoney(computed.finalTotal, sym)}${state.isRush ? ` (includes ${state.rushPct}% rush)` : ''}`,
+            `• Deposit (${state.depositPct}%): ${fmtMoney(computed.depositAmount, sym)} to lock kickoff`,
+            `• Balance: ${fmtMoney(computed.balanceAmount, sym)} prior to final clean release`,
+            `• Dates: ${state.kickoffDate || 'Upon deposit'} -> ${state.deadlineDate || 'TBD'}`,
+            `• Revisions: ${state.revisions} consolidated rounds (${fmtMoney(state.extraRevisionRate, sym)}/extra)`,
+            ``,
+            `OUT OF SCOPE:`,
+            ...(activeOut.length ? activeOut.map(o => `• ${o.text}`) : ['• Extras require a quick Change Order']),
+            ``,
+            `Payment: ${state.paymentMethod || 'Bank / Wise / GCash'}`,
+            `Reply "APPROVED" once deposit is sent and I'll kick off right away!`
+          ].join('\n');
+        }
+
+        function generateIntakeText(computed) {
+          const lines = [
+            `CLIENT INTAKE QUESTIONNAIRE — ${state.projectTitle}`,
+            `Prepared for: ${state.clientName || 'Prospective Client'} (${state.brandHandle || 'Brand'})`,
+            `Please reply with quick bullet points before kickoff:`,
+            ``
+          ];
+          computed.selectedQuestions.forEach((q, idx) => lines.push(`${idx + 1}. [${q.category}] ${q.question}`));
+          return lines.join('\n');
+        }
+
+        function getActiveTextOutput(computed) {
+          if (state.previewTab === 'dm') return generateDMSummary(computed);
+          if (state.previewTab === 'intake') return generateIntakeText(computed);
+          return generateNotionMarkdown(computed);
+        }
+
+        function renderOutputsAndStats() {
+          const computed = computeBriefMetrics();
+          const sym = computed.currencySymbol;
+
+          document.getElementById('statFinalTotal').textContent = fmtMoney(computed.finalTotal, sym);
+          document.getElementById('statDepositDue').textContent = fmtMoney(computed.depositAmount, sym);
+          document.getElementById('statBalanceDue').textContent = fmtMoney(computed.balanceAmount, sym);
+          document.getElementById('statExtrasAdd').textContent = `+${fmtMoney(computed.rushAmount + computed.bufferAmount, sym)}`;
+
+          const cdEl = document.getElementById('countdownSummary');
+          if (computed.daysRemaining === null) {
+            cdEl.textContent = 'Set a final deadline to compute turnaround days.';
+          } else {
+            const unit = state.options.excludeWeekends ? 'business day(s)' : 'calendar day(s)';
+            const prefix = computed.daysRemaining < 0 ? `${Math.abs(computed.daysRemaining)} ${unit} overdue` : `${computed.daysRemaining} ${unit} from today`;
+            cdEl.textContent = `${prefix}${state.isRush ? ` · +${state.rushPct}% rush surcharge active` : ' · Standard turnaround'}`;
+          }
+
+          document.getElementById('riskLabelText').textContent = `${computed.riskLabel} · ${computed.riskPoints}/100`;
+          const bar = document.getElementById('riskFillBar');
+          bar.style.transform = `scaleX(${Math.max(0.06, computed.riskPoints / 100)})`;
+          bar.style.backgroundColor = computed.riskColor;
+          document.getElementById('riskNotesText').textContent = computed.risks.length
+            ? `Watchlist: ${computed.risks.join(' · ')}`
+            : 'Strong scope guardrails active across deposit, boundaries, and clauses.';
+
+          document.getElementById('compactDmToggleBtn').style.display = state.previewTab === 'dm' ? 'inline-flex' : 'none';
+          document.getElementById('compactDmToggleBtn').textContent = `Ultra-Compact DM: ${state.options.compactDM ? 'ON' : 'OFF'}`;
+          document.getElementById('addQuestionsBtn').style.display = state.previewTab === 'intake' ? 'inline-flex' : 'none';
+
+          document.querySelectorAll('.preview-tab').forEach(tab => {
+            const active = tab.dataset.previewTab === state.previewTab;
+            tab.classList.toggle('is-active', active);
+            tab.setAttribute('aria-selected', String(active));
+          });
+
+          const viewport = document.getElementById('previewViewport');
+          const activeText = getActiveTextOutput(computed);
+          const words = activeText.trim() ? activeText.trim().split(/\s+/).length : 0;
+          document.getElementById('previewCountsMeta').textContent = `${words} words · ${activeText.length} chars`;
+
+          if (state.previewTab === 'card') {
+            const activeIn = state.included.filter(i => i.active);
+            const activeOut = state.outOfScope.filter(i => i.active);
+            const activeMode = CORE_MODES.find(m => m.id === state.modeId);
+            viewport.innerHTML = `
+              <div class="brief-doc">
+                <div class="brief-doc-header">
+                  <div>
+                    <div class="section-meta">${esc(activeMode ? activeMode.fullName : 'Project Scope Brief')}</div>
+                    <h3 style="font-size:1.15rem; margin-top:3px;">${esc(state.projectTitle || 'Untitled Project Brief')}</h3>
+                    <div class="section-meta" style="margin-top:4px;">
+                      <span>${esc(state.clientName || 'Client TBD')}</span> · <span>${esc(state.brandHandle || '@brand')}</span> · <span>${state.isRush ? 'Rush Turnaround' : 'Standard Turnaround'}</span>
+                    </div>
+                  </div>
+                  <div style="text-align:right;">
+                    <span class="stat-label">Total Investment</span>
+                    <div class="stat-val" style="font-size:1.28rem;">${fmtMoney(computed.finalTotal, sym)}</div>
+                    <div class="section-meta tabular">${state.depositPct}% deposit (${fmtMoney(computed.depositAmount, sym)})</div>
+                  </div>
+                </div>
+                <div class="brief-doc-section">
+                  <strong style="font-size:0.86rem;">Primary Goal &amp; Target Audience</strong>
+                  <p style="font-size:0.86rem; color:var(--text-2); margin-top:4px;">${esc(state.primaryGoal)}</p>
+                  <p style="font-size:0.81rem; color:var(--muted); margin-top:3px;">Audience: ${esc(state.targetAudience)}</p>
+                </div>
+                <div class="brief-doc-section">
+                  <strong style="font-size:0.86rem;">Deliverables &amp; Specs</strong>
+                  <table class="brief-table" style="margin-top:6px;">
+                    <thead><tr><th>Deliverable</th><th>Specification</th><th>Qty</th></tr></thead>
+                    <tbody>
+                      ${state.deliverables.map(d => `<tr><td>${esc(d.title)}</td><td style="color:var(--text-2);">${esc(d.spec)}</td><td>${Number(d.qty) || 1}×</td></tr>`).join('')}
+                    </tbody>
+                  </table>
+                </div>
+                <div class="brief-doc-section">
+                  <strong style="font-size:0.86rem;">Timeline, Revisions &amp; Payment Split</strong>
+                  <div style="font-size:0.84rem; color:var(--text-2); display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:6px;">
+                    <div>Kickoff: <strong class="tabular">${esc(state.kickoffDate || 'Upon deposit')}</strong></div>
+                    <div>Deadline: <strong class="tabular">${esc(state.deadlineDate || 'TBD')}</strong></div>
+                    <div>Included Revisions: <strong class="tabular">${state.revisions} rounds</strong></div>
+                    <div>Extra Revision: <strong class="tabular">${fmtMoney(state.extraRevisionRate, sym)}/round</strong></div>
+                    <div>Deposit Due Now: <strong class="tabular">${fmtMoney(computed.depositAmount, sym)}</strong></div>
+                    <div>Balance on Delivery: <strong class="tabular">${fmtMoney(computed.balanceAmount, sym)}</strong></div>
+                  </div>
+                </div>
+                <div class="brief-doc-section">
+                  <div class="scope-columns">
+                    <div>
+                      <div style="font-size:0.84rem; font-weight:700; color:var(--success); margin-bottom:5px;">Included in Scope</div>
+                      <ul style="margin:0; padding-left:18px; font-size:0.82rem; color:var(--text-2); display:flex; flex-direction:column; gap:4px;">
+                        ${activeIn.map(i => `<li>${esc(i.text)}</li>`).join('') || '<li>No items toggled</li>'}
+                      </ul>
+                    </div>
+                    <div>
+                      <div style="font-size:0.84rem; font-weight:700; color:var(--danger); margin-bottom:5px;">Out of Scope</div>
+                      <ul style="margin:0; padding-left:18px; font-size:0.82rem; color:var(--text-2); display:flex; flex-direction:column; gap:4px;">
+                        ${activeOut.map(i => `<li>${esc(i.text)}</li>`).join('') || '<li>No items toggled</li>'}
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+                ${computed.activeClauses.length ? `
+                  <div class="brief-doc-section">
+                    <strong style="font-size:0.86rem;">Guardrail Terms (${computed.activeClauses.length})</strong>
+                    <ul style="margin:6px 0 0; padding-left:18px; font-size:0.81rem; color:var(--text-2); display:flex; flex-direction:column; gap:4px;">
+                      ${computed.activeClauses.map(c => `<li><strong>${esc(c.title)}:</strong> ${esc(c.text)}</li>`).join('')}
+                    </ul>
+                  </div>` : ''}
+                ${state.options.includeWatermark ? `<p style="font-size:0.79rem; color:var(--muted);">Draft Preview Notice: Preview deliverables carry a studio watermark until final balance settlement.</p>` : ''}
+                ${state.options.includeSignOff ? `<div style="padding-top:10px; border-top:1px dashed var(--border-strong); display:flex; justify-content:space-between; font-size:0.81rem; color:var(--muted);"><span>Client Approval: ________________________</span><span>Date: ______________</span></div>` : ''}
+              </div>`;
+          } else if (state.previewTab === 'notion' || state.previewTab === 'dm') {
+            viewport.innerHTML = `<textarea class="code-output" readonly aria-label="Generated output text">${esc(activeText)}</textarea>`;
+          } else if (state.previewTab === 'intake') {
+            const qs = computed.selectedQuestions;
+            viewport.innerHTML = `
+              <div style="display:flex; flex-direction:column; gap:12px;">
+                <p style="font-size:0.85rem; color:var(--text-2);">Share these <strong>${qs.length}</strong> intake questions with ${esc(state.clientName || 'your client')} or copy a portable Share Link.</p>
+                <div class="checklist">
+                  ${qs.map((q, idx) => `
+                    <div class="active-clause-row">
+                      <div>
+                        <span class="lib-item-meta">${esc(q.category)} · Q${idx + 1}</span>
+                        <div style="font-weight:600; margin-top:2px;">${esc(q.question)}</div>
+                      </div>
+                      <button type="button" class="remove-btn" data-remove-q="${esc(q.id)}" aria-label="Remove question" style="width:28px;height:28px;">✕</button>
+                    </div>`).join('')}
+                </div>
+                <div class="scope-add-row">
+                  <input id="customQuestionInput" class="input" type="text" placeholder="Add your own custom intake question..." />
+                  <button type="button" id="addCustomQuestionBtn" class="btn-pill btn-secondary btn-sm">Add Question</button>
+                </div>
+                <textarea class="code-output" style="min-height:170px;" readonly>${esc(generateIntakeText(computed))}</textarea>
+              </div>`;
+            viewport.querySelectorAll('[data-remove-q]').forEach(btn => {
+              btn.addEventListener('click', () => {
+                const qid = btn.dataset.removeQ;
+                if (qid.startsWith('cq-')) state.customQuestions.splice(Number(qid.slice(3)), 1);
+                else state.questionIds = state.questionIds.filter(id => id !== qid);
+                renderOutputsAndStats();
+                saveState(true);
+              });
+            });
+            document.getElementById('addCustomQuestionBtn')?.addEventListener('click', () => {
+              const inp = document.getElementById('customQuestionInput');
+              const val = inp.value.trim();
+              if (!val) return;
+              state.customQuestions.push(val);
+              inp.value = '';
+              renderOutputsAndStats();
+              saveState(true);
+              showToast('Added custom question to questionnaire');
+            });
+          }
+        }
+
+        /* ---------- View 2: 33x Libraries ---------- */
+        function renderFilterButtons(el, categories) {
+          if (!categories.includes(libFilter)) libFilter = 'All';
+          el.innerHTML = categories.map(cat => `
+            <button type="button" class="mode-btn ${libFilter === cat ? 'is-active' : ''}" data-lib-cat="${esc(cat)}" style="min-height:33px; padding:5px 12px; font-size:0.77rem;">${esc(cat)}</button>
+          `).join('');
+          el.querySelectorAll('[data-lib-cat]').forEach(btn => {
+            btn.addEventListener('click', () => { libFilter = btn.dataset.libCat; renderLibrariesView(); });
+          });
+        }
+
+        function executeStudioFeature(featureId) {
+          const f = STUDIO_FEATURES.find(x => x.id === featureId);
+          if (!f) return;
+          if (f.actionType === 'focus') {
+            setActiveView('studio');
+            setTimeout(() => document.getElementById(f.target)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
+            showToast(`Jumped to ${f.title}`);
+          } else if (f.actionType === 'toggleState') {
+            state[f.target] = !state[f.target];
+            renderAll();
+            saveState(true);
+            showToast(`${f.title}: ${state[f.target] ? 'ON' : 'OFF'}`);
+          } else if (f.actionType === 'toggleOption') {
+            state.options[f.target] = !state.options[f.target];
+            renderAll();
+            saveState(true);
+            showToast(`${f.title}: ${state.options[f.target] ? 'Enabled' : 'Disabled'}`);
+          } else if (f.actionType === 'toggleCompactDM') {
+            state.options.compactDM = !state.options.compactDM;
+            state.previewTab = 'dm';
+            setActiveView('studio');
+            renderOutputsAndStats();
+            saveState(true);
+            showToast(`Ultra-Compact DM: ${state.options.compactDM ? 'ON' : 'OFF'}`);
+          } else if (f.actionType === 'toggleTheme') {
+            toggleLightDarkQuick();
+          } else if (f.actionType === 'togglePreserve') {
+            state.preserveClientEdits = !state.preserveClientEdits;
+            renderLeftPanelInputs();
+            saveState(true);
+            showToast(`Preserve edits: ${state.preserveClientEdits ? 'ON' : 'OFF'}`);
+          } else if (f.actionType === 'toggleClause') {
+            if (state.clauseIds.includes(f.target)) state.clauseIds = state.clauseIds.filter(id => id !== f.target);
+            else state.clauseIds.push(f.target);
+            renderActiveClausesList();
+            renderOutputsAndStats();
+            saveState(true);
+            showToast(`Updated ${f.title}`);
+          } else if (f.actionType === 'tab') {
+            state.previewTab = f.target;
+            setActiveView('studio');
+            renderOutputsAndStats();
+            saveState(true);
+          } else if (f.actionType === 'tool') {
+            state.activeToolId = f.target;
+            setActiveView('tools');
+          } else if (f.actionType === 'libraryTab') {
+            state.activeLibTab = f.target;
+            libFilter = 'All';
+            setActiveView('libraries');
+          } else if (f.actionType === 'export') {
+            if (f.target === 'json') exportJsonPreset();
+            else if (f.target === 'md') downloadActiveFile('md');
+          } else if (f.actionType === 'modal') {
+            if (f.target === 'import-modal') openImportJsonModal();
+            else if (f.target === 'drafts-modal') openDraftsModal();
+            else if (f.target === 'theme-modal') setActiveView('support');
+          } else if (f.actionType === 'saveSnapshot') {
+            saveState(false);
+          } else if (f.actionType === 'shareLink') {
+            copyText(encodeShareUrl(), 'Copied shareable studio URL to clipboard');
+          } else if (f.actionType === 'print') {
+            setActiveView('studio');
+            state.previewTab = 'card';
+            renderOutputsAndStats();
+            setTimeout(() => window.print(), 120);
+          }
+        }
+
+        function renderLibrariesView() {
+          document.querySelectorAll('[data-lib-tab]').forEach(btn => {
+            btn.classList.toggle('is-active', btn.dataset.libTab === state.activeLibTab);
+          });
+          const filterGroup = document.getElementById('libFilterGroup');
+          const container = document.getElementById('libContentContainer');
+          const q = libSearch.trim().toLowerCase();
+
+          if (state.activeLibTab === 'features') {
+            const cats = ['All', ...new Set(STUDIO_FEATURES.map(f => f.category))];
+            renderFilterButtons(filterGroup, cats);
+            const items = STUDIO_FEATURES.filter(f => (libFilter === 'All' || f.category === libFilter) && (!q || f.title.toLowerCase().includes(q) || f.desc.toLowerCase().includes(q) || f.category.toLowerCase().includes(q)));
+            container.innerHTML = `<div class="cards-grid-3">${items.map(f => `
+              <div class="lib-item-card">
+                <div>
+                  <div class="lib-item-meta">#${String(f.num).padStart(2, '0')} · ${esc(f.category)}</div>
+                  <h3 class="lib-item-title" style="margin-top:4px;">${esc(f.title)}</h3>
+                  <p class="lib-item-desc" style="margin-top:6px;">${esc(f.desc)}</p>
+                </div>
+                <div class="lib-item-foot">
+                  <span class="lib-item-meta">Built-in Feature</span>
+                  <button type="button" class="btn-pill btn-secondary btn-sm" data-run-feature="${f.id}">${esc(f.actionLabel)}</button>
+                </div>
+              </div>`).join('')}</div>`;
+            container.querySelectorAll('[data-run-feature]').forEach(btn => btn.addEventListener('click', () => executeStudioFeature(btn.dataset.runFeature)));
+          } else if (state.activeLibTab === 'clauses') {
+            const cats = ['All', ...new Set(SCOPE_CLAUSES.map(c => c.category))];
+            renderFilterButtons(filterGroup, cats);
+            const items = SCOPE_CLAUSES.filter(c => (libFilter === 'All' || c.category === libFilter) && (!q || c.title.toLowerCase().includes(q) || c.text.toLowerCase().includes(q) || c.category.toLowerCase().includes(q)));
+            container.innerHTML = `<div class="cards-grid-3">${items.map(c => {
+              const active = state.clauseIds.includes(c.id);
+              return `
+                <div class="lib-item-card ${active ? 'is-selected' : ''}">
+                  <div>
+                    <div class="lib-item-meta">#${String(c.num).padStart(2, '0')} · ${esc(c.category)}</div>
+                    <h3 class="lib-item-title" style="margin-top:4px;">${esc(c.title)}</h3>
+                    <p class="lib-item-desc" style="margin-top:6px;">${esc(c.text)}</p>
+                  </div>
+                  <div class="lib-item-foot">
+                    <span class="lib-item-meta">${active ? 'Active in Brief' : 'Ready to Insert'}</span>
+                    <button type="button" class="btn-pill ${active ? 'btn-primary' : 'btn-lime'} btn-sm" data-toggle-clause="${c.id}">${active ? 'Remove' : '+ Insert Clause'}</button>
+                  </div>
+                </div>`;
+            }).join('')}</div>`;
+            container.querySelectorAll('[data-toggle-clause]').forEach(btn => btn.addEventListener('click', () => {
+              const cid = btn.dataset.toggleClause;
+              if (state.clauseIds.includes(cid)) { state.clauseIds = state.clauseIds.filter(id => id !== cid); showToast('Removed clause from brief'); }
+              else { state.clauseIds.push(cid); mascotMood = 'hype'; showToast('Inserted scope clause into brief'); }
+              renderActiveClausesList(); renderOutputsAndStats(); renderMascot(); renderLibrariesView(); saveState(true);
+            }));
+          } else if (state.activeLibTab === 'questions') {
+            const cats = ['All', 'Strategy', 'Deliverables', 'Assets/Pegs', 'Tech/Specs', 'Timeline', 'Budget'];
+            renderFilterButtons(filterGroup, cats);
+            const items = INTAKE_QUESTIONS.filter(iq => (libFilter === 'All' || iq.category === libFilter) && (!q || iq.question.toLowerCase().includes(q) || iq.purpose.toLowerCase().includes(q) || iq.category.toLowerCase().includes(q)));
+            container.innerHTML = `<div class="cards-grid-3">${items.map(iq => {
+              const active = state.questionIds.includes(iq.id);
+              return `
+                <div class="lib-item-card ${active ? 'is-selected' : ''}">
+                  <div>
+                    <div class="lib-item-meta">#${String(iq.num).padStart(2, '0')} · ${esc(iq.category)}</div>
+                    <h3 class="lib-item-title" style="margin-top:4px;">${esc(iq.question)}</h3>
+                    <p class="lib-item-desc" style="margin-top:6px;">Why ask: ${esc(iq.purpose)}</p>
+                  </div>
+                  <div class="lib-item-foot">
+                    <span class="lib-item-meta">${active ? 'In Questionnaire' : 'Optional'}</span>
+                    <button type="button" class="btn-pill ${active ? 'btn-primary' : 'btn-lime'} btn-sm" data-toggle-question="${iq.id}">${active ? 'Remove' : '+ Add Question'}</button>
+                  </div>
+                </div>`;
+            }).join('')}</div>`;
+            container.querySelectorAll('[data-toggle-question]').forEach(btn => btn.addEventListener('click', () => {
+              const qid = btn.dataset.toggleQuestion;
+              if (state.questionIds.includes(qid)) { state.questionIds = state.questionIds.filter(id => id !== qid); showToast('Removed from Intake Questionnaire'); }
+              else { state.questionIds.push(qid); showToast('Added to Intake Questionnaire'); }
+              renderOutputsAndStats(); renderLibrariesView(); saveState(true);
+            }));
+          } else if (state.activeLibTab === 'pets') {
+            renderFilterButtons(filterGroup, ['All']);
+            const pets = DESK_PETS.filter(p => !q || p.name.toLowerCase().includes(q) || p.role.toLowerCase().includes(q) || p.species.toLowerCase().includes(q) || p.greeting.toLowerCase().includes(q));
+            container.innerHTML = `<div class="pets-grid">${pets.map(p => {
+              const active = state.petId === p.id;
+              return `
+                <button type="button" class="pet-card ${active ? 'is-active' : ''}" data-select-pet="${p.id}">
+                  ${renderPetSVG(p, 74, active ? 'hype' : 'happy')}
+                  <div>
+                    <div class="lib-item-meta">#${String(p.num).padStart(2, '0')} · ${esc(p.species)}</div>
+                    <div class="lib-item-title">${esc(p.name)}</div>
+                    <div style="font-size:0.8rem; color:var(--text-2);">${esc(p.role)}</div>
+                  </div>
+                  <p class="lib-item-desc" style="font-size:0.78rem;">"${esc(p.greeting)}"</p>
+                </button>`;
+            }).join('')}</div>`;
+            container.querySelectorAll('[data-select-pet]').forEach(btn => btn.addEventListener('click', () => {
+              state.petId = btn.dataset.selectPet;
+              mascotMood = 'hype';
+              renderMascot(); renderLibrariesView(); saveState(true);
+              const p = DESK_PETS.find(x => x.id === state.petId);
+              showToast(`${p?.name || 'Pet'} is now at the front desk!`);
+            }));
+          }
+        }
+
+        /* ---------- View 3: 33 Power Tools ---------- */
+        function renderPowerToolsView() {
+          const sidebar = document.getElementById('toolsSidebar');
+          const stage = document.getElementById('toolStage');
+          const q = toolSearch.trim().toLowerCase();
+          const filtered = POWER_TOOLS.filter(t => !q || t.title.toLowerCase().includes(q) || t.category.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q));
+
+          sidebar.innerHTML = filtered.map(t => {
+            const locked = !isProUnlocked && !!t.pro;
+            return `
+              <button type="button" class="tool-nav-btn ${state.activeToolId === t.id ? 'is-active' : ''}" data-tool-id="${t.id}">
+                <span style="display:flex; align-items:center; justify-content:space-between; gap:6px; font-weight:700; font-size:0.83rem;">
+                  <span>${String(t.num).padStart(2, '0')}. ${esc(t.title)}</span>
+                  ${locked ? `<span class="lock-badge">${LOCK_ICON_SVG}</span>` : ''}
+                </span>
+                <span class="lib-item-meta">${esc(t.category)}${locked ? ' · Business Pro' : ''}</span>
+              </button>`;
+          }).join('');
+
+          sidebar.querySelectorAll('[data-tool-id]').forEach(btn => btn.addEventListener('click', () => {
+            state.activeToolId = btn.dataset.toolId;
+            renderPowerToolsView();
+            saveState(true);
+          }));
+
+          const activeTool = POWER_TOOLS.find(t => t.id === state.activeToolId) || POWER_TOOLS[0];
+          if (!isProUnlocked && activeTool.pro) {
+            stage.innerHTML = `
+              <div class="unlock-box" style="padding:22px;">
+                <div class="lock-badge">${LOCK_ICON_SVG}<span>Business / Agency Pro Module</span></div>
+                <h3 style="font-size:1.3rem;">${String(activeTool.num).padStart(2, '0')}. ${esc(activeTool.title)}</h3>
+                <p style="font-size:0.92rem; color:var(--text-2);">${esc(activeTool.desc)}</p>
+                <p class="section-meta">Unlock Pro via Ko-fi (Personal Starter $4 / ₱229 or Business Vault $12 / ₱699) or enter unlock code HANDLEVAULT-PRO / VAULT33.</p>
+                <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:4px;">
+                  <button type="button" id="stageUnlockBtn" class="btn-pill btn-primary btn-sm">Enter Unlock Code / JSON</button>
+                  <a href="https://ko-fi.com/handlevaultofficial" target="_blank" rel="noopener noreferrer" class="btn-pill btn-lime btn-sm">Get Pro on Ko-fi</a>
+                </div>
+              </div>`;
+            document.getElementById('stageUnlockBtn')?.addEventListener('click', () => openProUnlockModal(activeTool.title));
+            return;
+          }
+
+          const computed = computeBriefMetrics();
+          const rendered = renderPowerToolStageData(state.activeToolId, state, computed);
+          stage.innerHTML = `
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:12px;">
+              <div>
+                <div class="lib-item-meta">Tool #${String(rendered.tool.num).padStart(2, '0')} · ${esc(rendered.tool.category)}</div>
+                <h3 style="font-size:1.25rem; margin-top:4px;">${esc(rendered.tool.title)}</h3>
+                <p style="font-size:0.89rem; color:var(--text-2); margin-top:4px;">${esc(rendered.tool.desc)}</p>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" id="copyToolOutputBtn" class="btn-pill btn-primary btn-sm">Copy Tool Output</button>
+                ${rendered.applyAction ? `<button type="button" id="applyToolActionBtn" class="btn-pill btn-lime btn-sm">${esc(rendered.applyAction.label)}</button>` : ''}
+              </div>
+            </div>
+            ${rendered.controlsHtml ? `<div>${rendered.controlsHtml}</div>` : ''}
+            <div>
+              <div class="lib-item-meta" style="margin-bottom:6px;">Live Generated Output</div>
+              <div id="toolOutputBox" class="tool-output-box">${esc(rendered.outputText)}</div>
+            </div>`;
+
+          stage.querySelectorAll('[data-pt]').forEach(inp => {
+            inp.addEventListener(inp.tagName === 'SELECT' ? 'change' : 'input', () => {
+              toolLocalState[inp.dataset.pt] = inp.type === 'number' ? Number(inp.value) : inp.value;
+              document.getElementById('toolOutputBox').textContent = renderPowerToolStageData(state.activeToolId, state, computeBriefMetrics()).outputText;
+            });
+          });
+          stage.querySelectorAll('[data-pt-flag]').forEach(chk => {
+            chk.addEventListener('change', () => {
+              toolLocalState.redFlags[chk.dataset.ptFlag] = chk.checked;
+              document.getElementById('toolOutputBox').textContent = renderPowerToolStageData(state.activeToolId, state, computeBriefMetrics()).outputText;
+            });
+          });
+          document.getElementById('copyToolOutputBtn')?.addEventListener('click', () => copyText(document.getElementById('toolOutputBox').textContent, `Copied ${rendered.tool.title} output`));
+          document.getElementById('applyToolActionBtn')?.addEventListener('click', () => rendered.applyAction?.run());
+        }
+
+        /* ---------- View 4: Business & Partnership Vault (33 Ideas) ---------- */
+        function renderBusinessVaultView() {
+          const filterGroup = document.getElementById('vaultFilterGroup');
+          const grid = document.getElementById('vaultGrid');
+          const cats = ['All', 'Bookmarked', ...new Set(BUSINESS_VAULT_IDEAS.map(b => b.category))];
+          filterGroup.innerHTML = cats.map(c => `
+            <button type="button" class="mode-btn ${vaultFilter === c ? 'is-active' : ''}" data-vcat="${esc(c)}" style="min-height:33px; padding:5px 12px; font-size:0.77rem;">${esc(c)}</button>
+          `).join('');
+          filterGroup.querySelectorAll('[data-vcat]').forEach(btn => btn.addEventListener('click', () => { vaultFilter = btn.dataset.vcat; renderBusinessVaultView(); }));
+
+          const unlockTrigger = document.getElementById('vaultUnlockTriggerBtn');
+          if (unlockTrigger) unlockTrigger.style.display = isProUnlocked ? 'none' : 'inline-flex';
+          document.getElementById('vaultProgressMeta').textContent = `${vaultSaved.bookmarked.length} bookmarked · ${vaultSaved.actioned.length} actioned${isProUnlocked ? ' · Pro Unlocked' : ''}`;
+
+          const q = vaultSearch.trim().toLowerCase();
+          const items = BUSINESS_VAULT_IDEAS.filter(b => {
+            const matchCat = vaultFilter === 'All' || (vaultFilter === 'Bookmarked' && vaultSaved.bookmarked.includes(b.id)) || b.category === vaultFilter;
+            const matchQ = !q || b.title.toLowerCase().includes(q) || b.summary.toLowerCase().includes(q) || b.revenueAngle.toLowerCase().includes(q);
+            return matchCat && matchQ;
+          });
+
+          grid.innerHTML = items.map(b => {
+            const isBookmarked = vaultSaved.bookmarked.includes(b.id);
+            const isActioned = vaultSaved.actioned.includes(b.id);
+            const locked = !isProUnlocked && !!b.pro;
+            return `
+              <div class="lib-item-card ${isActioned ? 'is-selected' : ''} ${locked ? 'is-locked' : ''}">
+                <div>
+                  <div class="lib-item-meta" style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                    <span>#${String(b.num).padStart(2, '0')} · ${esc(b.category)}</span>
+                    ${locked ? `<span class="lock-badge">${LOCK_ICON_SVG}<span>Pro</span></span>` : ''}
+                  </div>
+                  <h3 class="lib-item-title" style="margin-top:4px;">${esc(b.title)}</h3>
+                  <p class="lib-item-desc" style="margin-top:6px;">${esc(b.summary)}</p>
+                  ${locked
+                    ? `<p class="lib-item-desc" style="margin-top:8px; color:var(--muted);">Step-by-step execution playbook &amp; revenue script included in Business/Agency Pro.</p>`
+                    : `<p class="lib-item-desc" style="margin-top:8px; color:var(--text);"><strong>First step:</strong> ${esc(b.firstStep)}</p>
+                       <p class="lib-item-meta" style="margin-top:6px; color:var(--accent-2-ink);">Upside: ${esc(b.revenueAngle)}</p>`}
+                </div>
+                <div class="lib-item-foot">
+                  ${locked
+                    ? `<span class="lib-item-meta">Business / Partnership</span><button type="button" class="btn-pill btn-primary btn-sm" data-bv-unlock="${esc(b.title)}">Unlock Module</button>`
+                    : `<button type="button" class="btn-pill ${isBookmarked ? 'btn-primary' : 'btn-ghost'} btn-sm" data-bv-bookmark="${b.id}">${isBookmarked ? 'Saved' : 'Bookmark'}</button>
+                       <button type="button" class="btn-pill ${isActioned ? 'btn-lime' : 'btn-secondary'} btn-sm" data-bv-action="${b.id}">${isActioned ? 'Actioned ✓' : 'Mark Actioned'}</button>`}
+                </div>
+              </div>`;
+          }).join('');
+
+          grid.querySelectorAll('[data-bv-unlock]').forEach(btn => btn.addEventListener('click', () => openProUnlockModal(btn.dataset.bvUnlock)));
+          grid.querySelectorAll('[data-bv-bookmark]').forEach(btn => btn.addEventListener('click', () => {
+            const id = btn.dataset.bvBookmark;
+            vaultSaved.bookmarked = vaultSaved.bookmarked.includes(id) ? vaultSaved.bookmarked.filter(x => x !== id) : [...vaultSaved.bookmarked, id];
+            localStorage.setItem(STORAGE_KEYS.VAULT, JSON.stringify(vaultSaved));
+            renderBusinessVaultView();
+          }));
+          grid.querySelectorAll('[data-bv-action]').forEach(btn => btn.addEventListener('click', () => {
+            const id = btn.dataset.bvAction;
+            vaultSaved.actioned = vaultSaved.actioned.includes(id) ? vaultSaved.actioned.filter(x => x !== id) : [...vaultSaved.actioned, id];
+            localStorage.setItem(STORAGE_KEYS.VAULT, JSON.stringify(vaultSaved));
+            renderBusinessVaultView();
+          }));
+        }
+
+        /* ---------- Support, Exports, Drafts & Modals ---------- */
+        function syncSupportAndThemeInputs() {
+          const statusEl = document.getElementById('proStatusReadout');
+          if (statusEl) statusEl.textContent = isProUnlocked ? 'Plan: Pro Unlocked ✓' : 'Plan: Free Core';
+          const lockBtn = document.getElementById('proLockToggleBtn');
+          if (lockBtn) lockBtn.style.display = isProUnlocked ? 'inline-flex' : 'none';
+          renderThemePresetsGrid();
+          document.getElementById('themeRedInput').value = customTheme.accentRed;
+          document.getElementById('themeLimeInput').value = customTheme.accentLime;
+          document.getElementById('themeCanvasInput').value = customTheme.bgCanvasLight;
+          document.getElementById('themeRadiusInput').value = customTheme.cardRadiusPx;
+          document.getElementById('themeJsonTextarea').value = JSON.stringify(customTheme, null, 2);
+          document.getElementById('promoLabelInput').value = promoConfig.headline;
+          document.getElementById('promoBtnTextInput').value = promoConfig.btnText;
+          document.getElementById('promoUrlInput').value = promoConfig.url;
+        }
+
+        function renderPromoBar() {
+          const bar = document.getElementById('promoBar');
+          bar.style.display = promoConfig.dismissed ? 'none' : 'block';
+          document.getElementById('promoHeadlineDisplay').textContent = promoConfig.headline;
+          const a = document.getElementById('promoLinkAnchor');
+          a.textContent = promoConfig.btnText;
+          a.href = promoConfig.url || 'https://ko-fi.com/handlevaultofficial';
+        }
+
+        async function copyText(text, successMsg = 'Copied to clipboard') {
+          try {
+            await navigator.clipboard.writeText(text);
+            mascotMood = 'hype';
+            renderMascot();
+            showToast(successMsg);
+          } catch {
+            showToast('Select text manually to copy');
+          }
+        }
+
+        function downloadFile(filename, content, mime = 'text/plain') {
+          const blob = new Blob([content], { type: mime });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+        }
+
+        function downloadActiveFile(ext) {
+          const computed = computeBriefMetrics();
+          const slug = (state.brandHandle || state.projectTitle || 'handlevault-brief').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+          const content = ext === 'md' ? generateNotionMarkdown(computed) : getActiveTextOutput(computed);
+          downloadFile(`${slug || 'brief'}.${ext}`, content, ext === 'md' ? 'text/markdown' : 'text/plain');
+          showToast(`Downloaded .${ext} file`);
+        }
+
+        function exportJsonPreset() {
+          const slug = (state.brandHandle || state.modeId || 'preset').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+          downloadFile(`handlevault-${slug}.json`, JSON.stringify(state, null, 2), 'application/json');
+          showToast('Exported .json brief preset');
+        }
+
+        function openModal(title, bodyHtml, footHtml) {
+          document.getElementById('modalTitle').textContent = title;
+          document.getElementById('modalBody').innerHTML = bodyHtml;
+          document.getElementById('modalFoot').innerHTML = footHtml;
+          document.getElementById('studioModalBackdrop').classList.add('is-open');
+        }
+
+        function closeModal() {
+          document.getElementById('studioModalBackdrop').classList.remove('is-open');
+        }
+
+        function openImportJsonModal() {
+          openModal(
+            'Import .json Brief Preset',
+            `<div class="field"><label for="jsonFileInput">Upload a HandleVault .json file</label><input id="jsonFileInput" class="input" type="file" accept=".json,application/json" /></div>
+             <div class="field"><label for="jsonPasteTextarea">Or paste preset JSON directly</label><textarea id="jsonPasteTextarea" class="textarea mono" rows="7" placeholder='{"modeId":"video","projectTitle":"..."}'></textarea></div>`,
+            `<button type="button" id="cancelImportBtn" class="btn-pill btn-ghost btn-sm">Cancel</button><button type="button" id="confirmImportBtn" class="btn-pill btn-primary btn-sm">Load Preset</button>`
+          );
+          document.getElementById('jsonFileInput').addEventListener('change', (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => { document.getElementById('jsonPasteTextarea').value = String(reader.result || ''); };
+            reader.readAsText(file);
+          });
+          document.getElementById('cancelImportBtn').addEventListener('click', closeModal);
+          document.getElementById('confirmImportBtn').addEventListener('click', () => {
+            try {
+              const parsed = JSON.parse(document.getElementById('jsonPasteTextarea').value);
+              if (!parsed || typeof parsed !== 'object') throw new Error('Invalid');
+              state = { ...buildInitialState(parsed.modeId || 'custom'), ...parsed };
+              renderAll(); saveState(true); closeModal(); showToast('Imported JSON preset successfully');
+            } catch {
+              showToast('Invalid JSON format — please check the file');
+            }
+          });
+        }
+
+        function openDraftsModal() {
+          const drafts = (() => { try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.DRAFTS) || '[]'); } catch { return []; } })();
+          const rows = drafts.length
+            ? drafts.map((d, idx) => `
+                <div class="active-clause-row">
+                  <div><strong>${esc(d.name)}</strong><div class="lib-item-meta">${esc(d.savedAt)} · ${esc(d.data.modeId)} mode</div></div>
+                  <div style="display:flex; gap:6px;">
+                    <button type="button" class="btn-pill btn-lime btn-sm" data-load-draft="${idx}">Load</button>
+                    <button type="button" class="remove-btn" data-del-draft="${idx}" aria-label="Delete draft">✕</button>
+                  </div>
+                </div>`).join('')
+            : `<p class="section-meta">No saved snapshots yet. Save up to 5 drafts locally.</p>`;
+          openModal(
+            'Local Draft Vault (5 Slots)',
+            `<div class="scope-add-row"><input id="newDraftNameInput" class="input" type="text" value="${esc(`${state.brandHandle || state.clientName} — ${state.modeId}`)}" placeholder="Draft name..." /><button type="button" id="saveNewDraftBtn" class="btn-pill btn-primary btn-sm">Save Current (Max 5)</button></div><div>${rows}</div>`,
+            `<button type="button" id="closeDraftsBtn" class="btn-pill btn-secondary btn-sm">Done</button>`
+          );
+          document.getElementById('closeDraftsBtn').addEventListener('click', closeModal);
+          document.getElementById('saveNewDraftBtn').addEventListener('click', () => {
+            const name = document.getElementById('newDraftNameInput').value.trim() || 'Untitled Brief';
+            const next = [{ name, savedAt: new Date().toLocaleString(), data: JSON.parse(JSON.stringify(state)) }, ...drafts].slice(0, 5);
+            localStorage.setItem(STORAGE_KEYS.DRAFTS, JSON.stringify(next));
+            closeModal(); openDraftsModal(); showToast('Saved snapshot to Draft Vault');
+          });
+          document.querySelectorAll('[data-load-draft]').forEach(btn => btn.addEventListener('click', () => {
+            const target = drafts[Number(btn.dataset.loadDraft)];
+            if (!target) return;
+            state = { ...buildInitialState(target.data.modeId), ...target.data };
+            renderAll(); saveState(true); closeModal(); showToast(`Loaded "${target.name}"`);
+          }));
+          document.querySelectorAll('[data-del-draft]').forEach(btn => btn.addEventListener('click', () => {
+            drafts.splice(Number(btn.dataset.delDraft), 1);
+            localStorage.setItem(STORAGE_KEYS.DRAFTS, JSON.stringify(drafts));
+            closeModal(); openDraftsModal();
+          }));
+        }
+
+        function openResetConfirmModal() {
+          openModal(
+            'Reset Current Brief?',
+            `<p style="font-size:0.9rem; color:var(--text-2);">This restores the active mode (${esc(state.modeId)}) back to its clean starter defaults. Saved Draft Vault and Business Vault bookmarks stay untouched.</p>`,
+            `<button type="button" id="cancelResetBtn" class="btn-pill btn-ghost btn-sm">Cancel</button><button type="button" id="confirmResetBtn" class="btn-pill btn-primary btn-sm">Reset Brief</button>`
+          );
+          document.getElementById('cancelResetBtn').addEventListener('click', closeModal);
+          document.getElementById('confirmResetBtn').addEventListener('click', () => {
+            state = buildInitialState(state.modeId);
+            renderAll(); saveState(true); closeModal(); showToast('Brief reset to clean mode defaults');
+          });
+        }
+
+        function bindAllEvents() {
+          document.querySelectorAll('[data-nav]').forEach(btn => btn.addEventListener('click', (e) => { e.preventDefault(); setActiveView(btn.dataset.nav); }));
+          document.getElementById('brandHomeLink').addEventListener('click', (e) => { e.preventDefault(); setActiveView('studio'); });
+          document.getElementById('topCopyBtn').addEventListener('click', () => copyText(getActiveTextOutput(computeBriefMetrics()), 'Copied brief output to clipboard'));
+          document.getElementById('themeToggleBtn').addEventListener('click', toggleLightDarkQuick);
+          document.getElementById('topUnlockTriggerBtn').addEventListener('click', () => setActiveView('support'));
+          document.getElementById('openDraftsBtn').addEventListener('click', openDraftsModal);
+          document.getElementById('openResetBtn').addEventListener('click', openResetConfirmModal);
+          document.getElementById('preserveEditsCheck').addEventListener('change', (e) => { state.preserveClientEdits = e.target.checked; saveState(true); });
+
+          document.getElementById('openPetsBtn').addEventListener('click', () => { state.activeLibTab = 'pets'; libFilter = 'All'; setActiveView('libraries'); });
+          document.getElementById('openFeaturesBtn').addEventListener('click', () => { state.activeLibTab = 'features'; libFilter = 'All'; setActiveView('libraries'); });
+          document.getElementById('browseClausesBtn').addEventListener('click', () => { state.activeLibTab = 'clauses'; libFilter = 'All'; setActiveView('libraries'); });
+
+          [['clientNameInput', 'clientName'], ['brandHandleInput', 'brandHandle'], ['projectTitleInput', 'projectTitle'], ['primaryGoalInput', 'primaryGoal'], ['targetAudienceInput', 'targetAudience'], ['kickoffDateInput', 'kickoffDate'], ['deadlineDateInput', 'deadlineDate'], ['paymentMethodInput', 'paymentMethod']].forEach(([id, key]) => {
+            document.getElementById(id).addEventListener('input', (e) => {
+              state[key] = e.target.value;
+              renderOutputsAndStats(); renderMascot(); saveState(true);
+            });
+          });
+          [['totalPriceInput', 'totalPrice'], ['depositPctInput', 'depositPct'], ['revisionsInput', 'revisions'], ['extraRevisionRateInput', 'extraRevisionRate'], ['rushPctInput', 'rushPct'], ['feeBufferInput', 'feeBufferPct']].forEach(([id, key]) => {
+            document.getElementById(id).addEventListener('input', (e) => {
+              state[key] = Math.max(0, Number(e.target.value) || 0);
+              mascotMood = key === 'depositPct' && state[key] === 0 ? 'alert' : 'happy';
+              renderOutputsAndStats(); renderMascot(); saveState(true);
+            });
+          });
+
+          document.getElementById('currencySelect').addEventListener('change', (e) => { state.currency = e.target.value; renderLeftPanelInputs(); renderOutputsAndStats(); saveState(true); });
+          document.getElementById('quickPhpBtn').addEventListener('click', () => { state.currency = 'PHP'; renderLeftPanelInputs(); renderOutputsAndStats(); saveState(true); });
+          document.getElementById('quickUsdBtn').addEventListener('click', () => { state.currency = 'USD'; renderLeftPanelInputs(); renderOutputsAndStats(); saveState(true); });
+
+          document.getElementById('rushToggleBtn').addEventListener('click', () => {
+            state.isRush = !state.isRush;
+            document.getElementById('rushToggleBtn').setAttribute('aria-checked', String(state.isRush));
+            mascotMood = state.isRush ? 'alert' : 'happy';
+            renderOutputsAndStats(); renderMascot(); saveState(true);
+          });
+
+          const addPeg = () => {
+            const inp = document.getElementById('pegInput');
+            const url = inp.value.trim();
+            if (!url) return;
+            state.pegs.push(url); inp.value = '';
+            renderPegsList(); renderOutputsAndStats(); saveState(true);
+          };
+          document.getElementById('addPegBtn').addEventListener('click', addPeg);
+          document.getElementById('pegInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addPeg(); } });
+          document.getElementById('addDeliverableBtn').addEventListener('click', () => {
+            state.deliverables.push({ title: 'New Deliverable Item', qty: 1, spec: 'Format & delivery spec' });
+            renderDeliverablesList(); renderOutputsAndStats(); saveState(true);
+          });
+
+          const addScopeItem = (inputId, targetKey) => {
+            const inp = document.getElementById(inputId);
+            const val = inp.value.trim();
+            if (!val) return;
+            state[targetKey].push({ text: val, active: true });
+            inp.value = ''; mascotMood = 'hype';
+            renderScopeColumns(); renderOutputsAndStats(); renderMascot(); saveState(true);
+          };
+          document.getElementById('addIncludedBtn').addEventListener('click', () => addScopeItem('addIncludedInput', 'included'));
+          document.getElementById('addOutOfScopeBtn').addEventListener('click', () => addScopeItem('addOutOfScopeInput', 'outOfScope'));
+
+          [['optWatermark', 'includeWatermark'], ['optHandoff', 'includeHandoff'], ['optSignOff', 'includeSignOff'], ['optWeekends', 'excludeWeekends']].forEach(([id, key]) => {
+            document.getElementById(id).addEventListener('change', (e) => { state.options[key] = e.target.checked; renderOutputsAndStats(); saveState(true); });
+          });
+
+          document.querySelectorAll('[data-preview-tab]').forEach(tab => tab.addEventListener('click', () => { state.previewTab = tab.dataset.previewTab; renderOutputsAndStats(); saveState(true); }));
+          document.getElementById('compactDmToggleBtn').addEventListener('click', () => { state.options.compactDM = !state.options.compactDM; renderOutputsAndStats(); saveState(true); });
+          document.getElementById('addQuestionsBtn').addEventListener('click', () => { state.activeLibTab = 'questions'; libFilter = 'All'; setActiveView('libraries'); });
+          document.getElementById('copyActiveBtn').addEventListener('click', () => copyText(getActiveTextOutput(computeBriefMetrics()), `Copied ${state.previewTab.toUpperCase()} output`));
+          document.getElementById('downloadMdBtn').addEventListener('click', () => downloadActiveFile('md'));
+          document.getElementById('downloadTxtBtn').addEventListener('click', () => downloadActiveFile('txt'));
+          document.getElementById('exportJsonBtn').addEventListener('click', exportJsonPreset);
+          document.getElementById('importJsonBtn').addEventListener('click', openImportJsonModal);
+          document.getElementById('copyShareLinkBtn').addEventListener('click', () => copyText(encodeShareUrl(), 'Copied shareable client link'));
+          document.getElementById('printBriefBtn').addEventListener('click', () => { state.previewTab = 'card'; renderOutputsAndStats(); setTimeout(() => window.print(), 100); });
+
+          document.querySelectorAll('[data-lib-tab]').forEach(btn => btn.addEventListener('click', () => { state.activeLibTab = btn.dataset.libTab; libFilter = 'All'; renderLibrariesView(); saveState(true); }));
+          document.getElementById('libSearchInput').addEventListener('input', (e) => { libSearch = e.target.value; renderLibrariesView(); });
+          document.getElementById('toolSearchInput').addEventListener('input', (e) => { toolSearch = e.target.value; renderPowerToolsView(); });
+          document.getElementById('vaultSearchInput').addEventListener('input', (e) => { vaultSearch = e.target.value; renderBusinessVaultView(); });
+
+          document.getElementById('vaultUnlockTriggerBtn')?.addEventListener('click', () => openProUnlockModal('All 33 Business & Partnership Modules'));
+          document.getElementById('proUnlockCodeBtn').addEventListener('click', () => tryUnlockWithCode(document.getElementById('proUnlockCodeInput').value));
+          document.getElementById('proUnlockJsonBtn').addEventListener('click', () => tryUnlockWithJson(document.getElementById('proLicenseJsonInput').value));
+          document.getElementById('exportUnlockJsonBtn').addEventListener('click', exportUnlockJson);
+          document.getElementById('proLicenseFileInput').addEventListener('change', (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => { const txt = String(reader.result || ''); document.getElementById('proLicenseJsonInput').value = txt; tryUnlockWithJson(txt); };
+            reader.readAsText(file);
+          });
+          document.getElementById('proLockToggleBtn').addEventListener('click', () => setProUnlocked(false, 'Switched back to Free Core preview mode.'));
+
+          const syncThemePickers = () => {
+            if (!isProUnlocked) { openProUnlockModal('Custom JSON Theme Editor'); syncSupportAndThemeInputs(); return; }
+            const next = {
+              accentRed: document.getElementById('themeRedInput').value,
+              accentLime: document.getElementById('themeLimeInput').value,
+              bgCanvasLight: document.getElementById('themeCanvasInput').value,
+              cardRadiusPx: Number(document.getElementById('themeRadiusInput').value) || 18
+            };
+            applyCustomThemeTokens(next);
+            document.getElementById('themeJsonTextarea').value = JSON.stringify(next, null, 2);
+          };
+          ['themeRedInput', 'themeLimeInput', 'themeCanvasInput', 'themeRadiusInput'].forEach(id => document.getElementById(id).addEventListener('input', syncThemePickers));
+          document.getElementById('applyThemeJsonBtn').addEventListener('click', () => {
+            if (!isProUnlocked) { openProUnlockModal('Custom JSON Theme Editor'); return; }
+            try { applyCustomThemeTokens(JSON.parse(document.getElementById('themeJsonTextarea').value)); syncSupportAndThemeInputs(); showToast('Applied custom JSON theme'); }
+            catch { showToast('Invalid theme JSON'); }
+          });
+          document.getElementById('copyThemeJsonBtn').addEventListener('click', () => copyText(document.getElementById('themeJsonTextarea').value, 'Copied theme JSON'));
+          document.getElementById('resetThemeBtn').addEventListener('click', () => {
+            customTheme = { ...DEFAULT_CUSTOM_THEME };
+            localStorage.setItem(STORAGE_KEYS.CUSTOM_THEME, JSON.stringify(customTheme));
+            applyThemeById('mochi-cream', true);
+            syncSupportAndThemeInputs();
+            showToast('Restored default Mochi Cream theme');
+          });
+
+          document.getElementById('savePromoBtn').addEventListener('click', () => {
+            promoConfig = {
+              headline: document.getElementById('promoLabelInput').value.trim() || DEFAULT_PROMO.headline,
+              btnText: document.getElementById('promoBtnTextInput').value.trim() || DEFAULT_PROMO.btnText,
+              url: document.getElementById('promoUrlInput').value.trim() || DEFAULT_PROMO.url,
+              dismissed: false
+            };
+            localStorage.setItem(STORAGE_KEYS.PROMO, JSON.stringify(promoConfig));
+            renderPromoBar();
+            showToast('Updated support bar settings');
+          });
+          document.getElementById('showPromoBtn').addEventListener('click', () => { promoConfig.dismissed = false; localStorage.setItem(STORAGE_KEYS.PROMO, JSON.stringify(promoConfig)); renderPromoBar(); showToast('Support bar restored'); });
+          document.getElementById('promoThemeShortcut').addEventListener('click', () => setActiveView('support'));
+          document.getElementById('dismissPromoBtn').addEventListener('click', () => { promoConfig.dismissed = true; localStorage.setItem(STORAGE_KEYS.PROMO, JSON.stringify(promoConfig)); renderPromoBar(); });
+
+          document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+          document.getElementById('studioModalBackdrop').addEventListener('click', (e) => { if (e.target.id === 'studioModalBackdrop') closeModal(); });
+          document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+        }
+
+        function renderAll() {
+          renderStudioThemeStrip();
+          renderModesPills();
+          renderLeftPanelInputs();
+          renderOutputsAndStats();
+          renderMascot();
+          renderPromoBar();
+        }
+
+        function boot() {
+          const initialTheme = THEME_PRESETS.find(t => t.id === activeThemeId) || THEME_PRESETS[0];
+          if (initialTheme.pro && !isProUnlocked) activeThemeId = 'mochi-cream';
+          applyThemeById(activeThemeId, true);
+          if (isProUnlocked && localStorage.getItem(STORAGE_KEYS.CUSTOM_THEME)) {
+            applyCustomThemeTokens(customTheme);
+          }
+          bindAllEvents();
+          renderAll();
+          setActiveView(state.activeView || 'studio');
+        }
+
+        boot();
+      })();
+    </script>
+  </body>
+</html>
