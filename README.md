@@ -8,6 +8,10 @@
 
 `https://handlevault-official.github.io/client-intake-scope-brief-studio/`
 
+<br />
+
+<img src="./assets/client-intake-scope-brief-studio-showcase.svg" alt="5-in-1 Client Intake & Scope Brief Studio Showcase" width="100%" />
+
 </div>
 
 ---
@@ -27,7 +31,8 @@ Stop chasing scattered DMs, unclear deliverables, and endless revision requests.
 ## 🔓 Free & Ko-fi (`handlevaultofficial`) Access
 
 - **Free Tier:** Full core brief builder, 5 starter modes, global page themes, live previews, and basic copy/export ready to use right away.
-- **Pro / Business Tiers (Ko-fi):** Optional upgrades via [**Ko-fi (`handlevaultofficial`)**](https://ko-fi.com/handlevaultofficial) for extra themes/presets, advanced business & partnership playbooks, and commercial workflow bundles, with unlock code / JSON support saved in `localStorage`.
+- **Supporter ($4) & Starter Pro ($19) Tiers:** Optional upgrades via [**Ko-fi (`handlevaultofficial`)**](https://ko-fi.com/handlevaultofficial) (`HANDLEVAULT-PRO`) for studio support, extra themes/presets, and core/custom workflow modules.
+- **Business ($59) & VIP Partner ($99) Tiers:** Full commercial & agency access (`VAULT33-BIZ`) unlocking all 33x playbooks, scope/partnership modules, and priority/custom preset perks saved in `localStorage`.
 
 ---
 
